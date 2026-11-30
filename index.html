@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub — منصة الطلاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --or:#F97316;--or2:#EA580C;--or3:#c2410c;
+  --or-light:#FFF7ED;--or-border:#FED7AA;
+  --dark:#0f172a;--mid:#334155;--gray:#64748b;
+  --border:#e2e8f0;--bg:#f8fafc;--white:#fff;
+  --green:#10B981;--green-light:#ECFDF5;
+  --red:#EF4444;--red-light:#FEF2F2;
+  --blue:#1B4FD8;--blue-light:#EFF6FF;
+  --purple:#8B5CF6;--purple-light:#F5F3FF;
+  --amber:#F59E0B;--amber-light:#FFFBEB;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow:0 4px 16px rgba(0,0,0,.1);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.15);
+  --r:16px;--r-sm:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo', 'Noto Sans SC', sans-serif;background:var(--bg);color:var(--dark);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
+
+/* ── CLICK RIPPLE & DECORATION (الزخرفة والحركة) ── */
+.click-ripple {
+  position: fixed;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: rippleAnim 0.6s ease-out;
+  z-index: 99999;
+  border: 2px solid var(--or);
+  background: rgba(249, 115, 22, 0.25);
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.5);
+}
+@keyframes rippleAnim {
+  0% { width: 0; height: 0; opacity: 1; border-width: 4px; }
+  100% { width: 140px; height: 140px; opacity: 0; border-width: 0px; }
+}
+.floating-deco {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(249,115,22,0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: floatAround 15s infinite alternate ease-in-out;
+}
+@keyframes floatAround {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(100px, 100px) scale(1.2); }
+}
+
+/* ── TOAST ── */
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--dark);color:#fff;padding:12px 28px;border-radius:999px;font-size:.85rem;font-weight:700;z-index:9999;opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;box-shadow:var(--shadow-lg)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;height:66px;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:300;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid rgba(226,232,240,.8)}
+.logo{font-size:1.25rem;font-weight:900;color:var(--or);cursor:pointer;display:flex;align-items:center;gap:9px;letter-spacing:-.5px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--or),var(--or3));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 14px rgba(249,115,22,.4)}
+.logo .beta{background:var(--or-light);color:var(--or2);border-radius:6px;padding:2px 8px;font-size:.62rem;font-weight:800;border:1px solid var(--or-border)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-btn{background:transparent;border:1.5px solid var(--border);color:var(--mid);padding:7px 14px;border-radius:9px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.nav-btn:hover{background:var(--or-light);color:var(--or);border-color:var(--or-border)}
+.nav-user{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 12px;border-radius:10px;transition:background .2s}
+.nav-user:hover{background:var(--bg)}
+.nav-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--or),var(--or3));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;color:#fff;overflow:hidden;}
+.plus-badge{background:linear-gradient(135deg,var(--amber),#D97706);color:#fff;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:999px}
+.lang-sw{display:flex;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:3px;gap:3px}
+.lang-btn{padding:4px 10px;border-radius:6px;border:none;background:transparent;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;color:var(--gray);transition:all .2s}
+.lang-btn.active{background:#fff;color:var(--or);box-shadow:var(--shadow-sm)}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;height:65px;z-index:300;box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:transparent;font-family:inherit;color:var(--gray);font-size:.63rem;font-weight:700;transition:all .2s;position:relative}
+.bnav-item.active{color:var(--or)}
+.bnav-icon{font-size:1.3rem;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.bnav-item.active .bnav-icon{transform:translateY(-3px) scale(1.1)}
+.bnav-item::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:3px;background:var(--or);border-radius:3px 3px 0 0;transform:scaleX(0);transition:transform .25s}
+.bnav-item.active::after{transform:scaleX(1)}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;padding:66px 0 72px;min-height:100vh;animation:pgIn .3s ease both}
+.page.active{display:block}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;border-radius:var(--r-sm);font-weight:700;font-size:.88rem;cursor:pointer;border:none;font-family:inherit;transition:all .22s;text-decoration:none;letter-spacing:-.2px}
+.btn-or{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;box-shadow:0 4px 16px rgba(249,115,22,.4)}
+.btn-or:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(249,115,22,.45)}
+.btn-or:active{transform:translateY(0)}
+.btn-white{background:#fff;color:var(--or);font-weight:800}
+.btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.4);font-weight:700}
+.btn-ghost:hover{background:rgba(255,255,255,.25);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--or);border:2px solid var(--or-border)}
+.btn-outline:hover{background:var(--or-light);border-color:var(--or)}
+.btn-red{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff}
+.btn-sm{padding:7px 14px;font-size:.78rem;border-radius:8px}
+.btn-block{width:100%;justify-content:center;padding:15px}
+
+/* ════ AUTH ════ */
+#page-auth{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:66px 20px 20px;min-height:100vh;position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;background:linear-gradient(160deg,#FFF7ED 0%,#fff 45%,#FFF7ED 100%);z-index:0}
+.auth-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.4;pointer-events:none}
+.ab1{width:500px;height:500px;background:radial-gradient(#F97316,#FDE68A);top:-150px;right:-100px;animation:bfloat 8s ease-in-out infinite}
+.ab2{width:350px;height:350px;background:radial-gradient(#FB923C,#FEF3C7);bottom:-100px;left:-80px;animation:bfloat 10s ease-in-out infinite reverse}
+.ab3{width:220px;height:220px;background:radial-gradient(#FDBA74,#fff);top:50%;left:55%;animation:bfloat 13s ease-in-out infinite 2s}
+@keyframes bfloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(18px,-25px) scale(1.06)}66%{transform:translate(-12px,18px) scale(.96)}}
+.auth-wrap{position:relative;z-index:1;width:100%;max-width:440px}
+.auth-logo{text-align:center;margin-bottom:30px}
+.auth-logo-icon{width:68px;height:68px;background:linear-gradient(135deg,var(--or),var(--or3));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 14px;box-shadow:0 10px 30px rgba(249,115,22,.45);animation:iconIn .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes iconIn{from{transform:scale(.5) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+.auth-logo h1{font-size:1.7rem;font-weight:900;color:var(--dark);letter-spacing:-1px}
+.auth-logo p{font-size:.84rem;color:var(--gray);margin-top:.3rem}
+.auth-card{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 28px 70px rgba(249,115,22,.1),0 0 0 1px rgba(0,0,0,.04);animation:cardUp .5s cubic-bezier(.34,1.3,.64,1) .1s both}
+@keyframes cardUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.auth-tabs{display:flex;padding:6px;background:var(--bg);gap:4px;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:11px;font-weight:700;font-size:.88rem;cursor:pointer;border:none;background:transparent;font-family:inherit;color:var(--gray);transition:all .25s;border-radius:var(--r-sm)}
+.auth-tab.active{background:#fff;color:var(--or);box-shadow:var(--shadow-sm)}
+.auth-body{padding:30px 28px 22px}
+.auth-body h2{font-size:1.3rem;font-weight:900;margin-bottom:.3rem;letter-spacing:-.5px}
+.auth-body p{font-size:.83rem;color:var(--gray);margin-bottom:1.5rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8rem;font-weight:700;margin-bottom:.45rem;color:var(--mid)}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 15px;border-radius:var(--r-sm);border:1.5px solid var(--border);font-family:inherit;font-size:.88rem;outline:none;background:#fff;transition:all .2s;color:var(--dark)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(249,115,22,.12);transform:translateY(-1px)}
+.form-group textarea{resize:vertical;min-height:85px}
+.form-group select{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:left 12px center;background-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.auth-footer{padding:16px 28px 24px;font-size:.83rem;color:var(--gray);text-align:center;border-top:1px solid var(--bg)}
+.auth-footer a{color:var(--or);font-weight:700;cursor:pointer}
+.auth-footer a:hover{text-decoration:underline}
+.auth-lang{display:flex;justify-content:center;margin-top:22px}
+
+/* ════ HEADER ANIMATIONS & PATTERNS ════ */
+@keyframes gradientWave {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes waveMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes movePattern {
+  0% { background-position: 0 0; }
+  100% { background-position: 22px 22px; }
+}
+
+.hero, .browse-hero, .post-hero, .profile-hero, .admin-hero {
+  background: linear-gradient(-45deg, var(--or), var(--or3), var(--or2), #c2410c) !important;
+  background-size: 400% 400% !important;
+  animation: gradientWave 10s ease infinite;
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero-wave {
+  position:absolute;
+  bottom:-1px;
+  left:0;
+  width:200%;
+  line-height:0;
+  pointer-events:none;
+  z-index:1;
+  display: flex;
+  animation: waveMove 15s linear infinite;
+}
+.hero-wave svg {
+  width: 50%;
+  flex-shrink: 0;
+}
+
+/* Wavy pattern for all internal pages */
+.browse-hero::before, .post-hero::before, .profile-hero::before, .admin-hero::before, .hero-dots {
+  content:''; position:absolute; inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.1) 1.5px,transparent 1.5px);
+  background-size:22px 22px; pointer-events:none;
+  animation: movePattern 4s linear infinite;
+}
+
+/* ════ HOME ════ */
+.hero{padding:36px 5% 44px;}
+.hero-inner{max-width:680px;margin:0 auto;position:relative;z-index:2}
+.hero-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero-circle1{position:absolute;width:380px;height:380px;border:60px solid rgba(255,255,255,.06);border-radius:50%;top:-120px;left:-60px}
+.hero-circle2{position:absolute;width:220px;height:220px;border:35px solid rgba(255,255,255,.06);border-radius:50%;bottom:-50px;right:10%}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 14px;font-size:.73rem;font-weight:700;margin-bottom:12px;backdrop-filter:blur(6px)}
+.hero-greeting{font-size:.84rem;opacity:.85;margin-bottom:.3rem;font-weight:600}
+.hero h2{font-size:1.7rem;font-weight:900;margin-bottom:.5rem;letter-spacing:-.5px}
+.hero-sub{font-size:.86rem;opacity:.82;margin-bottom:1.4rem;line-height:1.7}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* QUICK STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px 5%;max-width:720px;margin:0 auto}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:var(--shadow-sm);transition:all .22s;cursor:default;position:relative;overflow:hidden;animation:statIn .4s ease both}
+.stat-card:nth-child(2){animation-delay:.07s}
+.stat-card:nth-child(3){animation-delay:.14s}
+@keyframes statIn{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.stat-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,rgba(249,115,22,.07),transparent 70%)}
+.stat-card strong{display:block;font-size:1.5rem;font-weight:900;color:var(--or);letter-spacing:-.5px}
+.stat-card span{font-size:.72rem;color:var(--gray);font-weight:600}
+.stat-icon{font-size:1.4rem;margin-bottom:4px}
+
+/* SECTIONS */
+.section{padding:20px 5%;max-width:720px;margin:0 auto;width:100%}
+.s-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.s-head h3{font-size:.97rem;font-weight:800;display:flex;align-items:center;gap:7px}
+.s-head h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--or);display:inline-block}
+.s-head a{font-size:.78rem;color:var(--or);font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;transition:background .2s}
+.s-head a:hover{background:var(--or-light)}
+
+/* CAT PILLS */
+.cat-scroll{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;-ms-overflow-style:none;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-pill{display:flex;align-items:center;gap:7px;padding:9px 16px;background:#fff;border:1.5px solid var(--border);border-radius:999px;white-space:nowrap;cursor:pointer;font-size:.8rem;font-weight:700;transition:all .25s cubic-bezier(.34,1.4,.64,1);flex-shrink:0;box-shadow:var(--shadow-sm)}
+.cat-pill:hover,.cat-pill.active{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border-color:transparent;box-shadow:0 5px 16px rgba(249,115,22,.35);transform:translateY(-2px) scale(1.02)}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:13px}
+.service-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .25s cubic-bezier(.34,1.2,.64,1);box-shadow:var(--shadow-sm);position:relative;animation:crdFade .35s ease both}
+.service-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 12px 32px rgba(0,0,0,.14);border-color:var(--or-border)}
+@keyframes crdFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cards-grid .service-card:nth-child(2){animation-delay:.05s}
+.cards-grid .service-card:nth-child(3){animation-delay:.1s}
+.cards-grid .service-card:nth-child(4){animation-delay:.15s}
+.cards-grid .service-card:nth-child(5){animation-delay:.2s}
+.cards-grid .service-card:nth-child(6){animation-delay:.25s}
+.card-thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;position:relative;overflow:hidden}
+.card-thumb::after{content:'';position:absolute;bottom:0;left:0;right:0;height:45%;background:linear-gradient(to top,rgba(0,0,0,.08),transparent);pointer-events:none}
+.card-body{padding:11px 12px 13px}
+.card-body h4{font-size:.83rem;font-weight:700;margin-bottom:.35rem;line-height:1.4}
+.card-provider{font-size:.7rem;color:var(--gray);display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.mini-av{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.48rem;font-weight:800;color:#fff;flex-shrink:0}
+.card-meta{display:flex;justify-content:space-between;align-items:center}
+.card-price{font-size:.78rem;font-weight:800;color:var(--or)}
+.card-price.free{color:var(--green)}
+.card-rating{font-size:.7rem;color:var(--amber);font-weight:700;background:var(--amber-light);padding:2px 7px;border-radius:999px}
+.tag{display:inline-block;font-size:.58rem;font-weight:800;padding:2px 7px;border-radius:999px}
+.tag-plus{background:linear-gradient(135deg,var(--amber),#D97706);color:#fff}
+.tag-free{background:var(--green-light);color:var(--green)}
+.section-divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:4px 0}
+
+/* ════ BROWSE ════ */
+.browse-hero{padding:24px 5% 42px;}
+.browse-inner{max-width:680px;margin:0 auto;position:relative;z-index:1}
+.browse-hero h2{color:#fff;font-size:1.2rem;font-weight:900;margin-bottom:13px;letter-spacing:-.3px;position:relative;z-index:1}
+.search-row{display:flex;gap:9px}
+.search-inp{flex:1;padding:11px 17px;border-radius:11px;border:none;font-family:inherit;font-size:.88rem;outline:none;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.search-btn{background:#fff;color:var(--or);border:none;padding:11px 20px;border-radius:11px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .2s}
+.search-btn:hover{background:var(--or-light)}
+.filter-bar{padding:12px 5%;display:flex;gap:7px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:66px;z-index:20;box-shadow:var(--shadow-sm);-ms-overflow-style:none;scrollbar-width:none}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-wrap{max-width:680px;margin:0 auto;display:flex;gap:7px;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.filter-wrap::-webkit-scrollbar{display:none}
+.chip{padding:8px 15px;border-radius:999px;border:1.5px solid var(--border);font-size:.77rem;font-weight:700;cursor:pointer;background:#fff;font-family:inherit;color:var(--dark);transition:all .2s;white-space:nowrap}
+.chip.on,.chip:hover{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(249,115,22,.35)}
+.listings{padding:16px 5%;display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:13px;max-width:720px;margin:0 auto}
+
+/* ════ POST ════ */
+.post-hero{padding:26px 5% 42px;}
+.post-hero-inner{max-width:580px;margin:0 auto;position:relative;z-index:1}
+.post-hero h2{color:#fff;font-size:1.2rem;font-weight:900;letter-spacing:-.3px}
+.post-hero p{color:rgba(255,255,255,.82);font-size:.84rem;margin-top:.35rem}
+.form-wrap{padding:22px 5%;max-width:580px;margin:0 auto}
+.radio-group{display:flex;gap:10px;flex-wrap:wrap}
+.radio-opt{flex:1;min-width:115px;border:2px solid var(--border);border-radius:var(--r-sm);padding:14px 12px;cursor:pointer;transition:all .22s;text-align:center;background:#fff}
+.radio-opt:hover{border-color:var(--or-border);background:var(--or-light)}
+.radio-opt.selected{border-color:var(--or);background:var(--or-light);box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+.radio-opt strong{display:block;font-size:.9rem;font-weight:800;margin-bottom:3px}
+.radio-opt span{font-size:.76rem;color:var(--gray)}
+.radio-opt.selected span{color:var(--or2)}
+.add-cat-toggle{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--or);font-weight:700;cursor:pointer;margin-top:8px;width:fit-content;padding:6px 12px;border-radius:8px;background:var(--or-light);border:1px solid var(--or-border);transition:all .2s}
+.add-cat-toggle:hover{background:#FED7AA}
+.add-cat-box{margin-top:9px;background:var(--or-light);border:1.5px solid var(--or-border);border-radius:12px;padding:14px}
+.add-cat-row-inner{display:flex;gap:7px;align-items:center}
+.add-cat-row-inner input{flex:1;padding:10px 12px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;font-size:.86rem;outline:none;transition:all .2s}
+.add-cat-row-inner input:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.emoji-inp{width:60px;flex:none;text-align:center}
+.img-upload{border:2px dashed var(--or-border);border-radius:var(--r-sm);padding:18px;text-align:center;cursor:pointer;background:var(--or-light);transition:all .2s}
+.img-upload:hover{border-color:var(--or)}
+
+/* ════ PROFILE ════ */
+.profile-hero{padding:30px 5% 44px;}
+.profile-hero-inner{max-width:580px;margin:0 auto;position:relative;z-index:1}
+.profile-av-row{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.profile-info h3{font-size:1.15rem;font-weight:900;color:#fff;letter-spacing:-.3px}
+.profile-info p{font-size:.83rem;color:rgba(255,255,255,.8);margin-top:.3rem}
+.plus-box{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);border-radius:var(--r-sm);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(8px)}
+.plus-box span{color:#fff;font-size:.86rem;font-weight:700}
+.profile-body{padding:22px 5%;max-width:580px;margin:0 auto}
+.p-section{margin-bottom:1.8rem}
+.p-section h4{font-size:.9rem;font-weight:800;margin-bottom:.9rem;padding-bottom:.65rem;border-bottom:2px solid var(--border);letter-spacing:-.2px}
+.info-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bg)}
+.info-label{font-size:.78rem;color:var(--gray);width:110px;flex-shrink:0;font-weight:600}
+.info-val{font-size:.87rem;font-weight:700;flex:1;color:var(--dark)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:800}
+.b-green{background:var(--green-light);color:#059669}
+.b-or{background:var(--or-light);color:var(--or2)}
+.b-gold{background:var(--amber-light);color:#D97706}
+.b-blue{background:var(--blue-light);color:var(--blue)}
+.my-posts{display:flex;flex-direction:column;gap:9px}
+.my-post-row{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px 15px;display:flex;justify-content:space-between;align-items:center;transition:all .2s}
+.my-post-row:hover{transform:translateX(-3px);box-shadow:var(--shadow)}
+.my-post-row h5{font-size:.87rem;font-weight:700}
+.my-post-row>div>span{font-size:.77rem;color:var(--gray)}
+
+/* Profile Image Update Styles */
+.profile-img-container {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+.big-av {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: rgba(255,255,255,.25); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 900; color: #fff;
+  border: 3px solid rgba(255,255,255,.5); box-shadow: 0 4px 18px rgba(0,0,0,.18);
+}
+.edit-pic-btn {
+  position: absolute; bottom: -4px; right: -4px;
+  background: #fff; color: var(--or); border: none;
+  border-radius: 50%; width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  transition: transform 0.2s; z-index: 5;
+}
+.edit-pic-btn:hover { transform: scale(1.1); }
+.edit-pic-btn input { display: none; }
+
+/* ════ ADMIN ════ */
+.admin-hero{padding:34px 5% 44px;}
+.admin-hero::after{content:'🔐';position:absolute;font-size:9rem;opacity:.04;bottom:-20px;left:-10px;pointer-events:none;line-height:1}
+.admin-hero-inner{max-width:680px;margin:0 auto;position:relative;z-index:1}
+.admin-crown{display:inline-flex;align-items:center;gap:7px;background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.4);border-radius:999px;padding:5px 14px;font-size:.73rem;font-weight:800;color:#fed7aa;margin-bottom:12px;letter-spacing:.3px}
+.admin-body{padding:20px 5%;max-width:680px;margin:0 auto}
+.admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.admin-stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:all .22s}
+.admin-stat::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(249,115,22,.06),transparent 70%)}
+.admin-stat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.admin-stat strong{display:block;font-size:1.8rem;font-weight:900;letter-spacing:-.5px;margin-bottom:2px}
+.admin-stat span{font-size:.71rem;color:var(--gray);font-weight:600}
+.admin-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.admin-card h4{font-size:.92rem;font-weight:800;margin-bottom:16px;color:var(--dark);display:flex;align-items:center;gap:7px;padding-bottom:12px;border-bottom:2px solid var(--bg)}
+.theme-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.preset-btn{border:none;padding:7px 16px;border-radius:8px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;color:#fff;transition:all .2s}
+.preset-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+/* Admin service rows */
+.admin-svc-row{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:var(--bg);border-radius:13px;margin-bottom:9px;border:1px solid var(--border);transition:all .2s;position:relative;overflow:hidden}
+.admin-svc-row::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;border-radius:0 13px 13px 0;background:var(--or)}
+.admin-svc-row:hover{transform:translateX(-3px);box-shadow:var(--shadow-sm);background:#fff}
+.admin-svc-title{font-size:.87rem;font-weight:700;margin-bottom:3px;color:var(--dark)}
+.admin-svc-meta{font-size:.72rem;color:var(--gray);display:flex;align-items:center;gap:6px}
+.admin-svc-badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.62rem;font-weight:800}
+.admin-del-btn{display:flex;align-items:center;gap:5px;background:var(--red-light);border:1.5px solid #fecaca;color:var(--red);padding:7px 13px;border-radius:9px;font-size:.75rem;font-weight:800;cursor:pointer;font-family:inherit;transition:all .2s;flex-shrink:0}
+.admin-del-btn:hover{background:#FCA5A5;transform:scale(1.05);box-shadow:0 3px 10px rgba(239,68,68,.25)}
+
+/* ════ MODALS ════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:500;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}
+.overlay.open{display:flex;animation:fadeOv .2s ease}
+@keyframes fadeOv{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s cubic-bezier(.34,1.1,.64,1)}
+@keyframes slideUp{from{transform:translateY(70px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{padding:20px 22px 15px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h3{font-size:1rem;font-weight:800}
+.close-btn{background:var(--bg);border:none;width:34px;height:34px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray);transition:all .2s}
+.close-btn:hover{background:var(--border);color:var(--dark)}
+.modal-body{padding:20px 22px}
+.m-thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--or-light);border-radius:var(--r);margin-bottom:16px;position:relative;overflow:hidden}
+.m-prov{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.m-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff}
+.m-prov h4{font-size:.92rem;font-weight:800}
+.m-prov span{font-size:.79rem;color:var(--gray)}
+.m-desc{font-size:.87rem;color:var(--mid);line-height:1.8;margin-bottom:15px}
+.m-price{font-size:1.5rem;font-weight:900;color:var(--or);margin-bottom:15px;letter-spacing:-.5px}
+.m-price.free-price{color:var(--green)}
+.m-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+.star-wrap{background:var(--bg);border-radius:var(--r-sm);padding:13px;margin-bottom:15px;border:1px solid var(--border)}
+.star-wrap .label{font-size:.82rem;font-weight:700;color:var(--mid);margin-bottom:9px}
+.stars{display:flex;gap:7px;flex-direction:row-reverse;justify-content:flex-end}
+.star{font-size:1.7rem;cursor:pointer;transition:transform .12s;color:#D1D5DB}
+
+/* UPGRADE MODAL */
+.upgrade-banner{background:linear-gradient(135deg,var(--amber),#D97706);border-radius:var(--r);padding:24px;color:#fff;text-align:center;margin-bottom:18px;box-shadow:0 8px 24px rgba(217,119,6,.3);position:relative}
+.upgrade-banner h3{font-size:1.15rem;font-weight:900;margin-bottom:.5rem}
+.upgrade-banner p{font-size:.84rem;opacity:.9;margin-bottom:1.2rem;line-height:1.65}
+.bill-toggle{display:flex;background:var(--bg);border-radius:11px;padding:4px;margin-bottom:17px;border:1.5px solid var(--border);gap:0}
+.bill-btn{flex:1;padding:10px;border-radius:8px;border:none;font-family:inherit;font-size:.83rem;font-weight:700;cursor:pointer;transition:all .2s;background:transparent;color:var(--gray)}
+.bill-btn.active{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;box-shadow:0 2px 8px rgba(249,115,22,.3)}
+
+/* CAT MODAL */
+.cat-list{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;margin-bottom:15px}
+.cat-item{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--bg);border-radius:var(--r-sm);font-size:.87rem;font-weight:700;border:1px solid var(--border)}
+.del-btn{background:var(--red-light);border:none;color:var(--red);padding:5px 11px;border-radius:7px;cursor:pointer;font-size:.73rem;font-weight:800;font-family:inherit;transition:all .2s}
+.del-btn:hover{background:#FCA5A5}
+.add-cat-modal-row{display:flex;gap:8px}
+.add-cat-modal-row input{flex:1;padding:10px 12px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;font-size:.86rem;outline:none;transition:all .2s}
+.add-cat-modal-row input:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
+.add-cat-modal-row button{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(249,115,22,.3)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:42px 20px;grid-column:1/-1}
+.empty-state-icon{font-size:3.8rem;margin-bottom:13px;display:block;animation:floatEm 3s ease-in-out infinite}
+.empty-state p{color:var(--gray);font-size:.87rem}
+@keyframes floatEm{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* NOTIFICATION PANEL */
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--red);position:absolute;top:6px;right:6px;border:2px solid #fff}
+
+/* SEARCH SUGGESTIONS */
+.search-suggestions{position:absolute;top:100%;left:0;right:0;background:#fff;border-radius:0 0 14px 14px;box-shadow:var(--shadow-lg);z-index:50;overflow:hidden;display:none}
+.search-suggestions.show{display:block}
+.suggestion-item{padding:10px 16px;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s;font-weight:600}
+.suggestion-item:hover{background:var(--bg)}
+
+/* REVIEWS SECTION */
+.reviews-section{margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
+.review-card{background:var(--bg);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px;border:1px solid var(--border)}
+.review-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.reviewer{font-size:.82rem;font-weight:700}
+.review-stars{color:var(--amber);font-size:.85rem}
+.review-text{font-size:.82rem;color:var(--mid);line-height:1.65}
+
+/* MOBILE RESPONSIVE */
+@media(max-width:480px){
+  .cards-grid,.listings{grid-template-columns:repeat(2,1fr)}
+  .stats-row{gap:8px}
+  .auth-body{padding:22px 20px 18px}
+  .auth-logo h1{font-size:1.4rem}
+  .hero h2{font-size:1.45rem}
+  .admin-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* DARK BG DOT PATTERN */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,rgba(249,115,22,.02) 1px,transparent 1px);background-size:34px 34px}
+.page{position:relative;z-index:1}
+
+/* LOGO PULSE */
+.logo-icon{animation:logoPulse 4s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 4px 14px rgba(249,115,22,.4)}50%{box-shadow:0 4px 22px rgba(249,115,22,.65)}}
+
+/* MESSAGE BADGE for booking */
+.msg-badge{display:inline-flex;align-items:center;gap:5px;background:var(--green-light);color:var(--green);font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
+
+/* PROGRESS BAR for profile completion */
+.progress-wrap{background:var(--bg);border-radius:8px;height:8px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:linear-gradient(135deg,var(--or),var(--or2));border-radius:8px;transition:width .6s ease}
+</style>
+</head>
+<body>
+
+<div class="floating-deco" style="top: 10%; left: -5%;"></div>
+<div class="floating-deco" style="bottom: 10%; right: -5%; animation-delay: -5s; background: radial-gradient(circle, rgba(16,185,129,0.04) 0%, transparent 70%);"></div>
+
+<div id="toast"></div>
+
+<nav id="main-nav" class="hidden">
+  <div class="logo" onclick="goTo('home')">
+    <div class="logo-icon">🎓</div>
+    CampusHub <span class="beta">BETA</span>
+  </div>
+  <div class="nav-right" id="nav-right"></div>
+</nav>
+
+<div class="bnav hidden" id="main-bnav">
+  <button class="bnav-item active" id="bn-home" onclick="goTo('home')">
+    <span class="bnav-icon">🏠</span><span id="bn-home-label">الرئيسية</span>
+  </button>
+  <button class="bnav-item" id="bn-browse" onclick="goTo('browse')">
+    <span class="bnav-icon">🔍</span><span id="bn-browse-label">تصفح</span>
+  </button>
+  <button class="bnav-item" id="bn-post" onclick="goTo('post')">
+    <span class="bnav-icon">➕</span><span id="bn-post-label">أضف</span>
+  </button>
+  <button class="bnav-item" id="bn-profile" onclick="goTo('profile')">
+    <span class="bnav-icon">👤</span><span id="bn-profile-label">حسابي</span>
+  </button>
+</div>
+
+<div class="page active" id="page-auth" style="display:flex">
+  <div class="auth-bg"></div>
+  <div class="auth-blob ab1"></div>
+  <div class="auth-blob ab2"></div>
+  <div class="auth-blob ab3"></div>
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🎓</div>
+      <h1>CampusHub</h1>
+      <p id="auth-tagline">منصة الطلاب للخدمات والمهارات</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuth('login')">تسجيل الدخول</button>
+        <button class="auth-tab" id="tab-reg" onclick="switchAuth('reg')">إنشاء حساب</button>
+      </div>
+      <div id="auth-login">
+        <div class="auth-body">
+          <h2 id="auth-login-title">👋 أهلاً بك!</h2>
+          <p id="auth-login-sub">سجّل دخولك للوصول لخدمات زملائك</p>
+          <div class="form-group"><label id="label-email">البريد الإلكتروني الجامعي</label>
+            <input type="email" id="l-email" placeholder="your@university.edu.eg"/></div>
+          <div class="form-group"><label id="label-pass">كلمة المرور</label>
+            <input type="password" id="l-pass" placeholder="••••••••"/></div>
+          <button class="btn btn-or btn-block" onclick="doLogin()" id="btn-login">تسجيل الدخول ←</button>
+        </div>
+        <div class="auth-footer" id="auth-login-footer">مش عندك حساب؟ <a onclick="switchAuth('reg')">إنشاء حساب مجاني</a></div>
+      </div>
+      <div id="auth-reg" class="hidden">
+        <div class="auth-body">
+          <h2 id="auth-reg-title">🎓 إنشاء حساب</h2>
+          <p id="auth-reg-sub">انضم لمجتمع الطلاب داخل الجامعة</p>
+          <div class="form-group"><label id="label-name">الاسم الكامل</label>
+            <input type="text" id="r-name" placeholder="اسمك الكامل"/></div>
+          <div class="form-group"><label id="label-email2">البريد الجامعي</label>
+            <input type="email" id="r-email" placeholder="your@university.edu.eg"/></div>
+          <div class="form-group"><label id="label-faculty">الكلية / التخصص</label>
+            <input type="text" id="r-faculty" placeholder="مثال: كلية الحاسبات - D1"/></div>
+          <div class="form-group"><label id="label-pass2">كلمة المرور</label>
+            <input type="password" id="r-pass" placeholder="8 أحرف على الأقل"/></div>
+          <button class="btn btn-or btn-block" onclick="doRegister()" id="btn-register">إنشاء الحساب ←</button>
+        </div>
+        <div class="auth-footer" id="auth-reg-footer">عندك حساب بالفعل؟ <a onclick="switchAuth('login')">تسجيل الدخول</a></div>
+      </div>
+    </div>
+    <div class="auth-lang">
+      <div class="lang-sw">
+        <button class="lang-btn active" onclick="setLang('ar')">عربي</button>
+        <button class="lang-btn" onclick="setLang('en')">English</button>
+        <button class="lang-btn" onclick="setLang('zh')">中文</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="hero-deco">
+      <div class="hero-circle1"></div>
+      <div class="hero-circle2"></div>
+      <div class="hero-dots"></div>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-badge">🎓 <span id="hero-badge-text">منصة الطلاب الموثوقة</span></div>
+      <div class="hero-greeting" id="hero-greeting">مرحباً 👋</div>
+      <h2 id="hero-title">اكتشف خدمات زملائك</h2>
+      <div class="hero-sub" id="hero-sub">منصة موثوقة للطلاب — ابحث عن مهارة أو اعرض خدمتك</div>
+      <div class="hero-actions">
+        <button class="btn btn-white" onclick="goTo('browse')" id="btn-browse-hero">🔍 تصفح الخدمات</button>
+        <button class="btn btn-ghost" onclick="goTo('post')" id="btn-post-hero">➕ أضف خدمة</button>
+      </div>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="stats-row" id="stats-row"></div>
+
+  <div class="section">
+    <div class="s-head">
+      <h3><span class="dot"></span> <span id="cats-heading">الفئات</span></h3>
+      <a onclick="openCatManager()">⚙️ <span id="manage-cats-link">إدارة</span></a>
+    </div>
+    <div class="cat-scroll" id="home-cats"></div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div class="section" style="padding-top:18px">
+    <div class="s-head">
+      <h3><span class="dot"></span> <span id="featured-heading">خدمات مميزة</span></h3>
+      <a onclick="goTo('browse')" id="see-all-link">عرض الكل →</a>
+    </div>
+    <div class="cards-grid" id="featured-cards"></div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div class="section" style="padding-top:18px;padding-bottom:8px">
+    <div class="s-head">
+      <h3><span class="dot"></span> <span id="latest-heading">أحدث الخدمات</span></h3>
+    </div>
+    <div class="cards-grid" id="home-cards"></div>
+  </div>
+</div>
+
+<div class="page" id="page-browse">
+  <div class="browse-hero">
+    <div class="browse-inner">
+      <h2 id="browse-title">🔍 تصفح</h2>
+      <!-- BROWSE TABS -->
+      <div style="display:flex;gap:0;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:11px;padding:3px;margin-bottom:13px;backdrop-filter:blur(8px)">
+        <button id="browse-tab-svcs" onclick="switchBrowseTab('svcs')" style="flex:1;padding:8px;border:none;border-radius:8px;font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer;transition:all .22s;background:#fff;color:var(--or)">🛠️ الخدمات</button>
+        <button id="browse-tab-reqs" onclick="switchBrowseTab('reqs')" style="flex:1;padding:8px;border:none;border-radius:8px;font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer;transition:all .22s;background:transparent;color:rgba(255,255,255,.85)">📢 طلبات الخدمات</button>
+      </div>
+      <div id="browse-search-row" style="position:relative">
+        <div class="search-row">
+          <input type="text" class="search-inp" id="search-inp" placeholder="ابحث عن خدمة أو مهارة…" oninput="renderBrowse();showSuggestions()"/>
+          <button class="search-btn" onclick="renderBrowse()" id="btn-search">بحث</button>
+        </div>
+        <div class="search-suggestions" id="search-suggestions"></div>
+      </div>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#ffffff"/>
+      </svg>
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#ffffff"/>
+      </svg>
+    </div>
+  </div>
+  <!-- services tab content -->
+  <div id="browse-svcs-panel">
+    <div class="filter-bar">
+      <div class="filter-wrap" id="browse-filters"></div>
+    </div>
+    <div class="listings" id="browse-list"></div>
+  </div>
+  <!-- requests board tab content -->
+  <div id="browse-reqs-panel" class="hidden" style="padding:16px 5%;max-width:720px;margin:0 auto">
+    <div id="browse-requests-list"></div>
+  </div>
+</div>
+
+<div class="page" id="page-post">
+  <div class="post-hero">
+    <div class="post-hero-inner">
+      <h2 id="post-title">➕ أضف بوست</h2>
+      <p id="post-sub">اعرض مهارتك أو اطلب خدمة من زملائك</p>
+      <!-- MODE SWITCHER -->
+      <div style="display:flex;gap:0;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;padding:4px;margin-top:16px;backdrop-filter:blur(8px)">
+        <button id="mode-offer-btn" onclick="switchPostMode('offer')" style="flex:1;padding:10px 8px;border:none;border-radius:9px;font-family:inherit;font-size:.84rem;font-weight:800;cursor:pointer;transition:all .25s;background:#fff;color:var(--or)">
+          🛠️ أعرض خدمة
+        </button>
+        <button id="mode-request-btn" onclick="switchPostMode('request')" style="flex:1;padding:10px 8px;border:none;border-radius:9px;font-family:inherit;font-size:.84rem;font-weight:800;cursor:pointer;transition:all .25s;background:transparent;color:rgba(255,255,255,.85)">
+          🔍 اطلب خدمة
+        </button>
+      </div>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- OFFER FORM -->
+  <div class="form-wrap" id="offer-form">
+    <div class="form-group">
+      <label id="label-svc-title">عنوان الخدمة</label>
+      <input type="text" id="p-title" placeholder="مثال: سأصمم لك شعار احترافي"/>
+    </div>
+    <div class="form-group">
+      <label id="label-svc-cat">الفئة</label>
+      <select id="p-cat"></select>
+      <div class="add-cat-toggle" onclick="toggleAddCatInline()" id="add-cat-toggle-btn">
+        ＋ <span id="add-cat-toggle-text">إضافة فئة جديدة</span>
+      </div>
+      <div id="add-cat-inline-form" class="hidden">
+        <div class="add-cat-box">
+          <p style="font-size:.77rem;color:var(--or2);font-weight:700;margin-bottom:9px" id="add-cat-hint">أدخل رمز واسم الفئة الجديدة:</p>
+          <div class="add-cat-row-inner">
+            <input type="text" id="ic-emoji" class="emoji-inp" placeholder="🏋️" maxlength="4"/>
+            <input type="text" id="ic-name" placeholder="اسم الفئة"/>
+            <button class="btn btn-or btn-sm" onclick="addCatInline()" id="btn-add-cat-confirm">إضافة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label id="label-svc-desc">وصف تفصيلي</label>
+      <textarea id="p-desc" placeholder="اشرح ما تقدمه، المدة، ما يشمله السعر…"></textarea>
+    </div>
+    <div class="form-group">
+      <label id="label-svc-type">نوع الخدمة</label>
+      <div class="radio-group">
+        <div class="radio-opt selected" id="opt-free" onclick="selectPricing('free')">
+          <strong>🆓 <span id="opt-free-label">مجانية</span></strong><span id="opt-free-sub">بدون رسوم</span>
+        </div>
+        <div class="radio-opt" id="opt-paid" onclick="selectPricing('paid')">
+          <strong>💰 <span id="opt-paid-label">مدفوعة</span></strong><span id="opt-paid-sub">تحصل على أرباح</span>
+        </div>
+        <div class="radio-opt" id="opt-plus" onclick="selectPricing('plus')">
+          <strong>⭐ <span id="opt-plus-label">Plus فقط</span></strong><span id="opt-plus-sub">للمشتركين</span>
+        </div>
+      </div>
+    </div>
+    <div id="price-field" class="form-group hidden">
+      <label id="label-price">السعر (جنيه مصري)</label>
+      <input type="number" id="p-price" placeholder="مثال: 150"/>
+    </div>
+    <div class="form-group">
+      <label id="label-emoji">رمز تعبيري للخدمة</label>
+      <input type="text" id="p-emoji" placeholder="مثال: 🎨" maxlength="4"/>
+    </div>
+    <div class="form-group">
+      <label id="label-img">صورة للخدمة (اختياري)</label>
+      <div class="img-upload" id="img-upload-area" onclick="document.getElementById('p-img-file').click()" ondragover="event.preventDefault();this.style.borderColor='var(--or)'" ondrop="handleImgDrop(event)">
+        <div id="img-preview-wrap" class="hidden">
+          <img id="img-preview" style="max-height:130px;border-radius:8px;object-fit:cover;width:100%"/>
+          <button onclick="event.stopPropagation();clearImg()" style="margin-top:9px;background:var(--red-light);color:var(--red);border:none;border-radius:7px;padding:5px 14px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit" id="btn-remove-img">✕ إزالة</button>
+        </div>
+        <div id="img-placeholder">
+          <div style="font-size:2.2rem;margin-bottom:7px">🖼️</div>
+          <div style="font-size:.82rem;font-weight:700;color:var(--or2)" id="label-img-hint">اضغط لرفع صورة أو اسحبها هنا</div>
+          <div style="font-size:.73rem;color:var(--gray);margin-top:5px" id="label-img-limit">JPG, PNG — حتى 5MB</div>
+        </div>
+      </div>
+      <input type="file" id="p-img-file" accept="image/*" class="hidden" onchange="handleImgFile(this)"/>
+    </div>
+    <button class="btn btn-or btn-block" onclick="submitPost()" id="btn-submit-post">✅ نشر الخدمة</button>
+  </div>
+
+  <!-- REQUEST FORM -->
+  <div class="form-wrap hidden" id="request-post-form">
+    <!-- hint card -->
+    <div style="background:var(--blue-light);border:1.5px solid #bfdbfe;border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start">
+      <span style="font-size:1.5rem;flex-shrink:0">💡</span>
+      <div>
+        <div style="font-size:.84rem;font-weight:800;color:var(--blue);margin-bottom:3px">مش لاقي الخدمة اللي محتاجها؟</div>
+        <div style="font-size:.78rem;color:var(--mid);line-height:1.6">انشر طلبك وهيشوفه كل الطلاب — لو حد عنده المهارة هيتواصل معاك مباشرة!</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>عنوان الطلب</label>
+      <input type="text" id="preq-title" placeholder="مثال: محتاج حد يساعدني في مادة الخوارزميات"/>
+    </div>
+    <div class="form-group">
+      <label>الفئة</label>
+      <select id="preq-cat"></select>
+    </div>
+    <div class="form-group">
+      <label>تفاصيل الطلب</label>
+      <textarea id="preq-desc" placeholder="اشرح إيه اللي محتاجه بالظبط، المدة، وأي تفاصيل مهمة…" style="min-height:100px"></textarea>
+    </div>
+    <div class="form-group">
+      <label>رقم الواتساب للتواصل</label>
+      <input type="tel" id="preq-phone" placeholder="مثال: 01012345678" dir="ltr"/>
+    </div>
+    <div class="form-group">
+      <label>الميزانية (اختياري)</label>
+      <div style="display:flex;gap:10px">
+        <div class="radio-opt selected" id="preq-budget-any" onclick="selectBudget('any')" style="flex:1"><strong>💬 مفتوح</strong><span>نتفاوض</span></div>
+        <div class="radio-opt" id="preq-budget-paid" onclick="selectBudget('paid')" style="flex:1"><strong>💰 مدفوع</strong><span>عندي ميزانية</span></div>
+        <div class="radio-opt" id="preq-budget-free" onclick="selectBudget('free')" style="flex:1"><strong>🆓 مجاني</strong><span>بلا رسوم</span></div>
+      </div>
+    </div>
+    <div id="preq-budget-field" class="form-group hidden">
+      <label>الميزانية المتاحة (جنيه)</label>
+      <input type="number" id="preq-budget-val" placeholder="مثال: 100"/>
+    </div>
+    <button class="btn btn-or btn-block" onclick="submitServiceRequest()" style="background:linear-gradient(135deg,var(--blue),#1446c0);box-shadow:0 4px 16px rgba(27,79,216,.4)">📢 نشر الطلب</button>
+  </div>
+</div>
+
+<div class="page" id="page-admin">
+  <div class="admin-hero">
+    <div class="admin-hero-inner">
+      <div class="admin-crown">👑 <span id="admin-panel-label">🔐 لوحة التحكم</span></div>
+      <h2 style="font-size:1.45rem;font-weight:900;letter-spacing:-.5px">CampusHub Admin</h2>
+      <p style="font-size:.83rem;opacity:.7;margin-top:.3rem"><span id="admin-welcome-text">مرحباً بك يا</span> <span id="admin-name"></span> 👋</p>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+    </div>
+  </div>
+  <div class="admin-body">
+    <div class="admin-grid" id="admin-stats"></div>
+    <div class="admin-card">
+      <h4 id="admin-theme-title">🎨 تخصيص ألوان الموقع</h4>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+        <div>
+          <label style="font-size:.75rem;font-weight:700;color:var(--gray);display:block;margin-bottom:5px" id="admin-color-p">اللون الرئيسي</label>
+          <div style="display:flex;gap:9px;align-items:center">
+            <input type="color" id="color-primary" value="#F97316" onchange="applyColor('primary',this.value)" style="width:44px;height:38px;border-radius:9px;border:1.5px solid var(--border);cursor:pointer;padding:2px"/>
+            <span style="font-size:.79rem;color:var(--mid);font-weight:600" id="color-primary-val">#F97316</span>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:.75rem;font-weight:700;color:var(--gray);display:block;margin-bottom:5px" id="admin-color-s">اللون الثانوي</label>
+          <div style="display:flex;gap:9px;align-items:center">
+            <input type="color" id="color-secondary" value="#EA580C" onchange="applyColor('secondary',this.value)" style="width:44px;height:38px;border-radius:9px;border:1.5px solid var(--border);cursor:pointer;padding:2px"/>
+            <span style="font-size:.79rem;color:var(--mid);font-weight:600" id="color-secondary-val">#EA580C</span>
+          </div>
+        </div>
+      </div>
+      <div class="theme-presets">
+        <span style="font-size:.75rem;font-weight:700;color:var(--gray)" id="admin-presets">ثيمات جاهزة:</span>
+        <button class="preset-btn" onclick="applyTheme('#F97316','#EA580C')" style="background:linear-gradient(135deg,#F97316,#EA580C)">🍊</button>
+        <button class="preset-btn" onclick="applyTheme('#1B4FD8','#1446c0')" style="background:linear-gradient(135deg,#1B4FD8,#1446c0)">💙</button>
+        <button class="preset-btn" onclick="applyTheme('#10B981','#059669')" style="background:linear-gradient(135deg,#10B981,#059669)">💚</button>
+        <button class="preset-btn" onclick="applyTheme('#8B5CF6','#7C3AED')" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED)">💜</button>
+        <button class="preset-btn" onclick="applyTheme('#EC4899','#DB2777')" style="background:linear-gradient(135deg,#EC4899,#DB2777)">💗</button>
+        <button class="preset-btn" onclick="applyTheme('#14B8A6','#0D9488')" style="background:linear-gradient(135deg,#14B8A6,#0D9488)">🩵</button>
+      </div>
+      <button onclick="resetColors()" style="margin-top:11px;background:var(--bg);border:1.5px solid var(--border);color:var(--gray);padding:7px 16px;border-radius:8px;font-size:.77rem;font-weight:700;cursor:pointer;font-family:inherit" id="btn-reset-colors">↩️ إعادة ضبط</button>
+    </div>
+    <div class="admin-card">
+      <h4>🔤 حجم الخط</h4>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px">
+        <div style="display:flex;gap:7px">
+          <button onclick="setFontSize('sm')" id="fs-sm" class="fs-btn" style="padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;background:#fff;transition:all .2s">ص صغير</button>
+          <button onclick="setFontSize('md')" id="fs-md" class="fs-btn" style="padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;background:#fff;transition:all .2s">م متوسط</button>
+          <button onclick="setFontSize('lg')" id="fs-lg" class="fs-btn" style="padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);font-size:.92rem;font-weight:700;cursor:pointer;font-family:inherit;background:#fff;transition:all .2s">ك كبير</button>
+          <button onclick="setFontSize('xl')" id="fs-xl" class="fs-btn" style="padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;background:#fff;transition:all .2s">أ أكبر</button>
+        </div>
+        <input type="range" id="font-size-slider" min="85" max="125" value="100" step="5" oninput="setFontSizeSlider(this.value)" style="flex:1;min-width:100px;accent-color:var(--or)"/>
+        <span id="font-size-val" style="font-size:.78rem;font-weight:700;color:var(--mid);min-width:36px">100%</span>
+      </div>
+    </div>
+    <div class="admin-card">
+      <h4 id="admin-manage-svcs">🗂️ إدارة كل الخدمات</h4>
+      <div id="admin-services-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-profile">
+  <div class="profile-hero">
+    <div class="profile-hero-inner">
+      <div class="profile-av-row">
+        <div class="profile-img-container">
+          <div class="big-av" id="prof-av-initials" style="position:absolute; inset:0; margin:0;">?</div>
+          <img id="user-profile-pic" src="" style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,.5); box-shadow:0 4px 18px rgba(0,0,0,.18); background:rgba(255,255,255,.25); position:relative; z-index:1;">
+          <label class="edit-pic-btn">
+            <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/><path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/></svg>
+            <input type="file" id="profile-pic-upload" accept="image/*" onchange="updateProfilePic(event)">
+          </label>
+        </div>
+        <div class="profile-info">
+          <h3 id="prof-name">Loading…</h3>
+          <p id="prof-faculty">—</p>
+        </div>
+      </div>
+      <div class="plus-box" id="plus-box"></div>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+      <svg viewBox="0 0 1440 32" preserveAspectRatio="none" style="height:32px;display:block" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,16 C240,32 480,0 720,16 C960,32 1200,0 1440,16 L1440,32 L0,32 Z" fill="#f8fafc"/>
+      </svg>
+    </div>
+  </div>
+  <div class="profile-body">
+    <div class="p-section" id="completion-section">
+      <h4 id="prof-completion-heading">اكتمال الملف الشخصي</h4>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <span style="font-size:.82rem;color:var(--mid);font-weight:600" id="completion-label">جاري الحساب…</span>
+        <span style="font-size:.82rem;font-weight:800;color:var(--or)" id="completion-pct">0%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="completion-bar" style="width:0%"></div></div>
+    </div>
+    <div class="p-section">
+      <h4 id="prof-info-heading">معلومات الحساب</h4>
+      <div class="info-row"><span class="info-label" id="prof-label-email">البريد</span><span class="info-val" id="prof-email">—</span></div>
+      <div class="info-row"><span class="info-label" id="prof-label-status">الحالة</span><span class="info-val"><span class="badge b-green">✓ <span id="verified-text">طالب موثق</span></span></span></div>
+      <div class="info-row"><span class="info-label" id="prof-label-plan">نوع الحساب</span><span class="info-val" id="prof-plan">—</span></div>
+      <div class="info-row"><span class="info-label" id="prof-label-svcs">الخدمات</span><span class="info-val" id="prof-svc-count">0</span></div>
+    </div>
+    <div class="p-section">
+      <h4 id="my-posts-heading">خدماتي المنشورة</h4>
+      <div class="my-posts" id="my-posts-list"></div>
+    </div>
+    <div class="p-section">
+      <button class="btn btn-red btn-block btn-sm" onclick="doLogout()" id="btn-logout">🚪 تسجيل الخروج</button>
+    </div>
+    <div class="p-section hidden" id="admin-section">
+      <button class="btn btn-block btn-sm" onclick="goTo('admin')" style="background:linear-gradient(135deg,var(--dark),var(--mid));color:#fff;font-size:.86rem" id="btn-goto-admin">🔐 لوحة التحكم (Admin)</button>
+    </div>
+    <!-- About CampusHub — 3 sections -->
+    <div class="p-section" style="padding-bottom:6px">
+      <h4 style="font-size:.9rem;font-weight:800;margin-bottom:13px;display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:var(--or);display:inline-block"></span> عن CampusHub</h4>
+      <div style="display:grid;gap:10px">
+        <div style="background:linear-gradient(135deg,var(--or-light),#fff);border:1.5px solid var(--or-border);border-radius:14px;padding:15px 16px">
+          <div style="font-size:1.4rem;margin-bottom:6px">🎓</div>
+          <div style="font-weight:800;font-size:.88rem;color:var(--dark);margin-bottom:5px">ما هي CampusHub؟</div>
+          <div style="font-size:.78rem;color:var(--mid);line-height:1.7">منصة مخصصة لطلاب الجامعة تتيح لكل طالب عرض مهاراته وخدماته للزملاء داخل الحرم الجامعي — من تصميم وبرمجة وتصوير وتدريس وأكثر.</div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--blue-light),#fff);border:1.5px solid #bfdbfe;border-radius:14px;padding:15px 16px">
+          <div style="font-size:1.4rem;margin-bottom:6px">⚡</div>
+          <div style="font-weight:800;font-size:.88rem;color:var(--dark);margin-bottom:5px">كيف تستخدمها؟</div>
+          <div style="font-size:.78rem;color:var(--mid);line-height:1.7">
+            <span style="display:block;margin-bottom:3px">١. <strong>سجّل</strong> بالبريد الجامعي</span>
+            <span style="display:block;margin-bottom:3px">٢. <strong>تصفّح</strong> خدمات زملائك أو ابحث عن مهارة</span>
+            <span style="display:block">٣. <strong>أضف</strong> خدمتك وابدأ في الكسب</span>
+          </div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--green-light),#fff);border:1.5px solid #a7f3d0;border-radius:14px;padding:15px 16px">
+          <div style="font-size:1.4rem;margin-bottom:6px">⭐</div>
+          <div style="font-weight:800;font-size:.88rem;color:var(--dark);margin-bottom:5px">مميزات Plus</div>
+          <div style="font-size:.78rem;color:var(--mid);line-height:1.7">اشترك في Plus للوصول لجميع الخدمات المميزة، ظهور أولوي في النتائج، وإضافة صور لخدماتك — بـ 200 جنيه/شهر فقط.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="svc-overlay" onclick="closeOverlay('svc-overlay',event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="sm-title">—</h3>
+      <button class="close-btn" onclick="closeOverlay('svc-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-thumb" id="sm-thumb">🎨</div>
+      <div class="m-prov">
+        <div class="m-av" id="sm-av">AB</div>
+        <div><h4 id="sm-prov">—</h4><span id="sm-faculty">—</span></div>
+      </div>
+      <p class="m-desc" id="sm-desc">—</p>
+      <div class="m-price" id="sm-price">—</div>
+      <div class="m-badges" id="sm-badges"></div>
+      <div class="star-wrap">
+        <div class="label" id="sm-rate-label">قيّم هذه الخدمة:</div>
+        <div class="stars" id="star-rating">
+          <span class="star" data-val="5" onclick="rateService(5)" onmouseover="hoverStars(5)" onmouseout="resetStars()">★</span>
+          <span class="star" data-val="4" onclick="rateService(4)" onmouseover="hoverStars(4)" onmouseout="resetStars()">★</span>
+          <span class="star" data-val="3" onclick="rateService(3)" onmouseover="hoverStars(3)" onmouseout="resetStars()">★</span>
+          <span class="star" data-val="2" onclick="rateService(2)" onmouseover="hoverStars(2)" onmouseout="resetStars()">★</span>
+          <span class="star" data-val="1" onclick="rateService(1)" onmouseover="hoverStars(1)" onmouseout="resetStars()">★</span>
+        </div>
+        <div style="font-size:.76rem;color:var(--gray);margin-top:7px" id="sm-rating-msg"></div>
+      </div>
+      <div class="reviews-section" id="sm-reviews"></div>
+      <button class="btn btn-or btn-block" id="sm-book-btn" onclick="bookService()">
+        📩 <span id="book-btn-text">طلب الخدمة</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="upgrade-overlay" onclick="closeOverlay('upgrade-overlay',event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="upgrade-modal-title">⭐ ترقية إلى Plus</h3>
+      <button class="close-btn" onclick="closeOverlay('upgrade-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bill-toggle">
+        <button class="bill-btn active" id="bill-monthly" onclick="setBilling('monthly')">
+          <span id="bill-monthly-label">شهري</span><br>
+          <small id="bill-monthly-price" style="font-size:.72rem;font-weight:500">200 جنيه/شهر</small>
+        </button>
+        <button class="bill-btn" id="bill-yearly" onclick="setBilling('yearly')">
+          <span id="bill-yearly-label">سنوي</span><br>
+          <small id="bill-yearly-price" style="font-size:.72rem;font-weight:500">2,160 جنيه/سنة</small>
+        </button>
+      </div>
+      <div class="upgrade-banner">
+        <div id="upgrade-discount-badge" style="display:none;background:rgba(255,255,255,.2);border-radius:8px;padding:4px 12px;display:inline-block;margin-bottom:9px;font-size:.73rem;font-weight:800"></div>
+        <h3>🌟 CampusHub Plus</h3>
+        <p id="upgrade-price-display">وصول لجميع الخدمات المميزة + ظهور أولوي</p>
+        <button class="btn btn-white btn-sm" onclick="upgradePlus()" id="upgrade-cta-btn">اشترك الآن — 200 جنيه/شهر</button>
+      </div>
+      <ul style="font-size:.85rem;color:var(--mid);line-height:2.2;padding-right:16px">
+        <li id="upgrade-feat1">✅ الوصول لجميع الخدمات المميزة</li>
+        <li id="upgrade-feat2">✅ ظهور خدماتك في أعلى النتائج</li>
+        <li id="upgrade-feat3">✅ شارة Plus المميزة على حسابك</li>
+        <li id="upgrade-feat4">✅ إحصائيات مفصلة لخدماتك</li>
+        <li id="upgrade-feat5">✅ إضافة صور لخدماتك</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="edit-overlay" onclick="closeOverlay('edit-overlay',event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>✏️ تعديل الخدمة</h3>
+      <button class="close-btn" onclick="closeOverlay('edit-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id"/>
+      <div class="form-group"><label>عنوان الخدمة</label><input type="text" id="edit-title"/></div>
+      <div class="form-group"><label>الفئة</label><select id="edit-cat"></select></div>
+      <div class="form-group"><label>وصف تفصيلي</label><textarea id="edit-desc"></textarea></div>
+      <div class="form-group"><label>نوع الخدمة</label>
+        <div class="radio-group">
+          <div class="radio-opt" id="edit-opt-free" onclick="editSelectPricing('free')"><strong>🆓 مجانية</strong><span>بدون رسوم</span></div>
+          <div class="radio-opt" id="edit-opt-paid" onclick="editSelectPricing('paid')"><strong>💰 مدفوعة</strong><span>تحصل على أرباح</span></div>
+          <div class="radio-opt" id="edit-opt-plus" onclick="editSelectPricing('plus')"><strong>⭐ Plus فقط</strong><span>للمشتركين</span></div>
+        </div>
+      </div>
+      <div id="edit-price-field" class="form-group hidden"><label>السعر (جنيه مصري)</label><input type="number" id="edit-price"/></div>
+      <div class="form-group"><label>رمز تعبيري</label><input type="text" id="edit-emoji" maxlength="4"/></div>
+      <button class="btn btn-or btn-block" onclick="saveEditPost()">💾 حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="cat-overlay" onclick="closeOverlay('cat-overlay',event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="cat-modal-title">⚙️ إدارة الفئات</h3>
+      <button class="close-btn" onclick="closeOverlay('cat-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.81rem;color:var(--gray);margin-bottom:13px" id="cat-modal-hint">أضف أي مهارة مخصصة وستظهر في الفئات</p>
+      <div class="cat-list" id="cat-list"></div>
+      <div class="add-cat-modal-row">
+        <input type="text" id="new-cat-emoji" placeholder="🍳" style="width:62px;flex:none"/>
+        <input type="text" id="new-cat-name" placeholder="اسم الفئة"/>
+        <button onclick="addCategory()" id="btn-add-cat-modal">إضافة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════ STORAGE ══════════════════════
+const LS={
+  get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+// ══════════════════════ STATE ══════════════════════
+let currentUser=null,pricingMode='free',currentServiceId=null,currentLang='ar',currentBilling='monthly',activeFilter='all';
+let userRatings={},currentPostImage=null;
+
+// ══════════════════════ I18N ══════════════════════
+const T={
+  ar:{
+    dir:'rtl',
+    tagline:'منصة الطلاب للخدمات والمهارات',
+    loginTitle:'👋 أهلاً بك!',loginSub:'سجّل دخولك للوصول لخدمات زملائك',
+    regTitle:'🎓 إنشاء حساب',regSub:'انضم لمجتمع الطلاب داخل الجامعة',
+    tabLogin:'تسجيل الدخول',tabReg:'إنشاء حساب',
+    labelEmail:'البريد الإلكتروني الجامعي',labelPass:'كلمة المرور',
+    labelName:'الاسم الكامل',labelEmail2:'البريد الجامعي',
+    labelFaculty:'الكلية / التخصص',labelPass2:'كلمة المرور',
+    btnLogin:'تسجيل الدخول ←',btnRegister:'إنشاء الحساب ←',
+    heroBadge:'منصة الطلاب الموثوقة',
+    heroGreeting:'مرحباً',heroTitle:'اكتشف خدمات زملائك',
+    heroSub:'منصة موثوقة للطلاب — ابحث عن مهارة أو اعرض خدمتك',
+    btnBrowseHero:'🔍 تصفح الخدمات',btnPostHero:'➕ أضف خدمة',
+    statsAvailable:'خدمة متاحة',statsFree:'خدمة مجانية',statsCats:'فئة',
+    catsHeading:'الفئات',manageCats:'إدارة',
+    featuredHeading:'خدمات مميزة',
+    latestHeading:'أحدث الخدمات',seeAll:'عرض الكل →',
+    browseTitle:'🔍 تصفح الخدمات',btnSearch:'بحث',
+    postTitle:'➕ أضف خدمة جديدة',postSub:'اعرض مهارتك واكسب من داخل الجامعة',
+    labelSvcTitle:'عنوان الخدمة',labelSvcCat:'الفئة',labelSvcDesc:'وصف تفصيلي',
+    labelSvcType:'نوع الخدمة',labelPrice:'السعر (جنيه مصري)',labelEmoji:'رمز تعبيري للخدمة',
+    labelImg:'صورة للخدمة (اختياري)',labelImgHint:'اضغط لرفع صورة أو اسحبها هنا',
+    optFree:'مجانية',optFreeSub:'بدون رسوم',optPaid:'مدفوعة',optPaidSub:'تحصل على أرباح',
+    optPlus:'Plus فقط',optPlusSub:'للمشتركين',
+    btnSubmit:'✅ نشر الخدمة',
+    addCatToggle:'إضافة فئة جديدة',addCatHint:'أدخل رمز واسم الفئة الجديدة:',btnAddCat:'إضافة',
+    bnHome:'الرئيسية',bnBrowse:'تصفح',bnPost:'أضف',bnProfile:'حسابي',
+    profCompletionHeading:'اكتمال الملف الشخصي',
+    profInfoHeading:'معلومات الحساب',myPostsHeading:'خدماتي المنشورة',
+    profLabelEmail:'البريد',profLabelStatus:'الحالة',profLabelPlan:'نوع الحساب', profLabelSvcs:'الخدمات',
+    verifiedText:'طالب موثق',btnLogout:'🚪 تسجيل الخروج', btnGotoAdmin:'🔐 لوحة التحكم (Admin)',
+    catModalTitle:'⚙️ إدارة الفئات',catModalHint:'أضف أي مهارة مخصصة وستظهر في الفئات',
+    bookBtn:'طلب الخدمة',
+    toastBooked:'✅ تم إرسال الطلب! سيتواصل معك مقدم الخدمة',
+    toastPosted:'🎉 تم نشر خدمتك: ',toastCatAdded:'✅ تمت إضافة الفئة: ',
+    toastCatDeleted:'🗑️ تم حذف الفئة',toastPostDeleted:'🗑️ تم حذف الخدمة',
+    toastUpgraded:'🎉 تمت الترقية إلى Plus بنجاح!',toastLogout:'👋 تم تسجيل الخروج',
+    toastWelcomeBack:'👋 أهلاً بعودتك يا ',toastAccountCreated:'🎉 تم إنشاء حسابك!',
+    toastFillFields:'⚠️ يرجى ملء جميع الحقول',toastShortPass:'⚠️ كلمة المرور 6 أحرف على الأقل',
+    toastEmailExists:'⚠️ هذا البريد مسجل بالفعل',toastWrongCreds:'❌ البريد أو كلمة المرور غير صحيحة',
+    toastFillTitleCat:'⚠️ يرجى ملء العنوان والفئة',toastFillPrice:'⚠️ يرجى إدخال السعر',
+    toastWriteCatName:'⚠️ اكتب اسم الفئة',
+    noServices:'لا توجد خدمات حالياً',noMyPosts:'لم تنشر أي خدمة بعد — ',addNow:'أضف الآن',
+    optFreeLabel:'مجانية',smFree:'مجاني 🎉',smRateLabel:'قيّم هذه الخدمة:',smRateThx:'⭐ شكراً على تقييمك!',
+    ratingLabels:{1:'😟 ضعيف',2:'😐 مقبول',3:'🙂 كويس',4:'😊 جيد جداً',5:'🤩 ممتاز!'},
+    filterAll:'الكل',
+    profPlusActive:'أنت مشترك في Plus',profPlusUpgrade:'ترقية إلى Plus',profPlusUpgradeBtn:'ترقية', activeLabel:'نشط',
+    adminPanelLabel:'🔐 لوحة التحكم',adminWelcome:'مرحباً بك يا',
+    adminTotalSvcs:'إجمالي الخدمات',adminUsers:'المستخدمون',adminPlus:'مشتركو Plus',adminFreeSvcs:'خدمات مجانية',
+    adminNoSvcs:'لا توجد خدمات بعد',adminDelete:'حذف',
+    adminThemeTitle:'🎨 تخصيص ألوان الموقع', adminColorP:'اللون الرئيسي', adminColorS:'اللون الثانوي', adminPresets:'ثيمات جاهزة:', adminReset:'↩️ إعادة ضبط', adminManageSvcs:'🗂️ إدارة كل الخدمات',
+    upgradeTitle:'⭐ ترقية إلى Plus',upgradeSubtitle:'وصول لجميع الخدمات المميزة + ظهور أولوي',
+    upgradeCta_monthly:'اشترك الآن — 200 جنيه/شهر',upgradeCta_yearly:'اشترك الآن — 2,160 جنيه/سنة',
+    upgradeSave:'🎉 وفّر 10% مع الاشتراك السنوي',
+    upgradeFeat1:'✅ الوصول لجميع الخدمات المميزة',upgradeFeat2:'✅ ظهور خدماتك في أعلى النتائج',
+    upgradeFeat3:'✅ شارة Plus على حسابك',upgradeFeat4:'✅ إحصائيات مفصلة',upgradeFeat5:'✅ إضافة صور',
+    toastUpgradedYearly:'🎉 اشتركت في Plus السنوي بخصم 10%!',
+    removeImg:'✕ إزالة',smPerService:' / خدمة', noDesc:'لا يوجد وصف', reviewsLabel:'التقييمات', defaultCatLabel:'افتراضي',
+    labelImgLimit: 'JPG, PNG — حتى 5MB', completionCalc: 'جاري الحساب…',
+    billMonthly: 'شهري', billYearly: 'سنوي', billMonthlyPrice: '200 جنيه/شهر', billYearlyPrice: '2,160 جنيه/سنة',
+    plName: 'اسمك الكامل', plFaculty: 'مثال: كلية الحاسبات - D1', plPass: '8 أحرف على الأقل',
+    plSvcTitle: 'مثال: سأصمم لك شعار احترافي', plSvcDesc: 'اشرح ما تقدمه، المدة، ما يشمله السعر…', plPrice: 'مثال: 150', plEmoji: 'مثال: 🎨', plCatName: 'اسم الفئة',
+    sampleReviews:[
+      {name:'أحمد م.',stars:5,text:'خدمة رائعة وسريعة جداً، ينصح به بشدة!'},
+      {name:'سارة أ.',stars:4,text:'كويس جداً وأسلوبه احترافي، شكراً.'},
+    ],
+    defaultCats:['تصميم','تصوير','تدريس','برمجة','مونتاج','ترجمة','رياضة','تسويق','طبخ','موسيقى'],
+    completionLabels:{25:'ابدأ بإضافة بياناتك',50:'جيد! أكمل ملفك',75:'أوشكت على الاكتمال',100:'ملفك مكتمل 🎉'},
+    toastPicUpdated:'تم تحديث الصورة بنجاح!'
+  },
+  en:{
+    dir:'ltr',
+    tagline:'The student platform for skills & services',
+    loginTitle:'👋 Welcome back!',loginSub:'Sign in to access your campus community',
+    regTitle:'🎓 Create Account',regSub:'Join thousands of students on campus',
+    tabLogin:'Sign In',tabReg:'Sign Up',
+    labelEmail:'University Email',labelPass:'Password',
+    labelName:'Full Name',labelEmail2:'University Email',
+    labelFaculty:'Faculty / Major',labelPass2:'Password',
+    btnLogin:'Sign In →',btnRegister:'Create Account →',
+    heroBadge:'Trusted Student Platform',
+    heroGreeting:'Hello',heroTitle:'Discover Campus Services',
+    heroSub:'A trusted platform for students — find a skill or offer yours',
+    btnBrowseHero:'🔍 Browse Services',btnPostHero:'➕ Post a Service',
+    statsAvailable:'Services',statsFree:'Free services',statsCats:'Categories',
+    catsHeading:'Categories',manageCats:'Manage',
+    featuredHeading:'Featured Services',
+    latestHeading:'Latest Services',seeAll:'View all →',
+    browseTitle:'🔍 Browse Services',btnSearch:'Search',
+    postTitle:'➕ Post a New Service',postSub:'Share your skill and earn on campus',
+    labelSvcTitle:'Service Title',labelSvcCat:'Category',labelSvcDesc:'Detailed Description',
+    labelSvcType:'Service Type',labelPrice:'Price (EGP)',labelEmoji:'Service Emoji',
+    labelImg:'Service Image (optional)',labelImgHint:'Tap to upload or drag image here',
+    optFree:'Free',optFreeSub:'No charges',optPaid:'Paid',optPaidSub:'Earn money',
+    optPlus:'Plus Only',optPlusSub:'Subscribers',
+    btnSubmit:'✅ Publish Service',
+    addCatToggle:'+ Add new category',addCatHint:'Enter emoji and category name:',btnAddCat:'Add',
+    bnHome:'Home',bnBrowse:'Browse',bnPost:'Post',bnProfile:'Profile',
+    profCompletionHeading:'Profile Completion',
+    profInfoHeading:'Account Info',myPostsHeading:'My Posted Services',
+    profLabelEmail:'Email',profLabelStatus:'Status',profLabelPlan:'Plan', profLabelSvcs:'Services',
+    verifiedText:'Verified Student',btnLogout:'🚪 Sign Out', btnGotoAdmin:'🔐 Admin Panel',
+    catModalTitle:'⚙️ Manage Categories',catModalHint:'Add a custom skill to appear in categories',
+    bookBtn:'Request Service',
+    toastBooked:'✅ Request sent! The provider will contact you soon',
+    toastPosted:'🎉 Service posted: ',toastCatAdded:'✅ Category added: ',
+    toastCatDeleted:'🗑️ Category deleted',toastPostDeleted:'🗑️ Service deleted',
+    toastUpgraded:'🎉 Upgraded to Plus!',toastLogout:'👋 Signed out',
+    toastWelcomeBack:'👋 Welcome back, ',toastAccountCreated:'🎉 Account created!',
+    toastFillFields:'⚠️ Please fill all fields',toastShortPass:'⚠️ Password must be at least 6 chars',
+    toastEmailExists:'⚠️ This email is already registered',toastWrongCreds:'❌ Incorrect email or password',
+    toastFillTitleCat:'⚠️ Please fill in title and category',toastFillPrice:'⚠️ Please enter a price',
+    toastWriteCatName:'⚠️ Enter a category name',
+    noServices:'No services available',noMyPosts:"You haven't posted any services yet — ",addNow:'Add one now',
+    optFreeLabel:'Free',smFree:'Free 🎉',smRateLabel:'Rate this service:',smRateThx:'⭐ Thanks for your rating!',
+    ratingLabels:{1:'😟 Poor',2:'😐 Fair',3:'🙂 Good',4:'😊 Very Good',5:'🤩 Excellent!'},
+    filterAll:'All',
+    profPlusActive:'You are a Plus subscriber',profPlusUpgrade:'Upgrade to Plus',profPlusUpgradeBtn:'Upgrade', activeLabel:'Active',
+    adminPanelLabel:'🔐 Admin Panel',adminWelcome:'Welcome',
+    adminTotalSvcs:'Total Services',adminUsers:'Users',adminPlus:'Plus Subscribers',adminFreeSvcs:'Free Services',
+    adminNoSvcs:'No services yet',adminDelete:'Delete',
+    adminThemeTitle:'🎨 Customize Site Colors', adminColorP:'Primary Color', adminColorS:'Secondary Color', adminPresets:'Presets:', adminReset:'↩️ Reset', adminManageSvcs:'🗂️ Manage All Services',
+    upgradeTitle:'⭐ Upgrade to Plus',upgradeSubtitle:'Access all premium services + priority listing',
+    upgradeCta_monthly:'Subscribe now — 200 EGP/month',upgradeCta_yearly:'Subscribe now — 2,160 EGP/year',
+    upgradeSave:'🎉 Save 10% with annual plan',
+    upgradeFeat1:'✅ Access all premium services',upgradeFeat2:'✅ Services shown at top',
+    upgradeFeat3:'✅ Plus badge on profile',upgradeFeat4:'✅ Detailed analytics',upgradeFeat5:'✅ Add images',
+    toastUpgradedYearly:'🎉 Subscribed to annual Plus (10% off)!',
+    removeImg:'✕ Remove',smPerService:' / service', noDesc:'No description', reviewsLabel:'Reviews', defaultCatLabel:'Default',
+    labelImgLimit: 'JPG, PNG — Max 5MB', completionCalc: 'Calculating…',
+    billMonthly: 'Monthly', billYearly: 'Yearly', billMonthlyPrice: '200 EGP/month', billYearlyPrice: '2,160 EGP/year',
+    plName: 'Full Name', plFaculty: 'E.g., Faculty of CS - D1', plPass: 'Min 8 characters',
+    plSvcTitle: 'E.g., I will design a pro logo for you', plSvcDesc: 'Explain what you offer, duration, what the price covers...', plPrice: 'E.g., 150', plEmoji: 'E.g., 🎨', plCatName: 'Category Name',
+    sampleReviews:[
+      {name:'Ahmed M.',stars:5,text:'Excellent service, fast and professional!'},
+      {name:'Sara A.',stars:4,text:'Really good, highly recommended.'},
+    ],
+    defaultCats:['Design','Photography','Tutoring','Programming','Video Editing','Translation','Sports','Marketing','Cooking','Music'],
+    completionLabels:{25:'Start adding your info',50:'Good! Complete your profile',75:'Almost there',100:'Profile complete 🎉'},
+    toastPicUpdated:'Profile picture updated successfully!'
+  },
+  zh:{
+    dir:'ltr',
+    tagline:'校园学生技能与服务平台',
+    loginTitle:'👋 欢迎回来！',loginSub:'登录以访问校园社区服务',
+    regTitle:'🎓 创建账户',regSub:'加入校园学生社区',
+    tabLogin:'登录',tabReg:'注册',
+    labelEmail:'大学邮箱',labelPass:'密码',
+    labelName:'全名',labelEmail2:'大学邮箱',
+    labelFaculty:'学院 / 专业',labelPass2:'密码',
+    btnLogin:'登录 →',btnRegister:'创建账户 →',
+    heroBadge:'学生可信赖的平台',
+    heroGreeting:'你好',heroTitle:'发现校园服务',
+    heroSub:'学生可信赖的平台 — 寻找技能或提供服务',
+    btnBrowseHero:'🔍 浏览服务',btnPostHero:'➕ 发布服务',
+    statsAvailable:'项服务',statsFree:'免费服务',statsCats:'分类',
+    catsHeading:'分类',manageCats:'管理',
+    featuredHeading:'特色服务',
+    latestHeading:'最新服务',seeAll:'查看全部 →',
+    browseTitle:'🔍 浏览服务',btnSearch:'搜索',
+    postTitle:'➕ 发布新服务',postSub:'分享你的技能，在校园赚钱',
+    labelSvcTitle:'服务标题',labelSvcCat:'分类',labelSvcDesc:'详细描述',
+    labelSvcType:'服务类型',labelPrice:'价格 (EGP)',labelEmoji:'服务表情符号',
+    labelImg:'服务图片（可选）',labelImgHint:'点击上传图片或拖放至此',
+    optFree:'免费',optFreeSub:'无费用',optPaid:'付费',optPaidSub:'赚取收入',
+    optPlus:'仅Plus',optPlusSub:'订阅用户',
+    btnSubmit:'✅ 发布服务',
+    addCatToggle:'＋ 添加新分类',addCatHint:'输入表情符号和分类名称：',btnAddCat:'添加',
+    bnHome:'主页',bnBrowse:'浏览',bnPost:'发布',bnProfile:'我的',
+    profCompletionHeading:'资料完整度',
+    profInfoHeading:'账户信息',myPostsHeading:'我发布的服务',
+    profLabelEmail:'邮箱',profLabelStatus:'状态',profLabelPlan:'计划', profLabelSvcs:'服务',
+    verifiedText:'已认证学生',btnLogout:'🚪 退出登录', btnGotoAdmin:'🔐 管理面板 (Admin)',
+    catModalTitle:'⚙️ 管理分类',catModalHint:'添加自定义技能，它将出现在分类中',
+    bookBtn:'申请服务',
+    toastBooked:'✅ 请求已发送！服务提供者将很快联系您',
+    toastPosted:'🎉 服务已发布：',toastCatAdded:'✅ 分类已添加：',
+    toastCatDeleted:'🗑️ 分类已删除',toastPostDeleted:'🗑️ 服务已删除',
+    toastUpgraded:'🎉 已成功升级到Plus！',toastLogout:'👋 已退出登录',
+    toastWelcomeBack:'👋 欢迎回来，',toastAccountCreated:'🎉 账户创建成功！',
+    toastFillFields:'⚠️ 请填写所有字段',toastShortPass:'⚠️ 密码至少需要6个字符',
+    toastEmailExists:'⚠️ 此邮箱已注册',toastWrongCreds:'❌ 邮箱或密码错误',
+    toastFillTitleCat:'⚠️ 请填写标题和分类',toastFillPrice:'⚠️ 请输入价格',
+    toastWriteCatName:'⚠️ 请输入分类名称',
+    noServices:'暂无服务',noMyPosts:'您还未发布任何服务 — ',addNow:'立即添加',
+    optFreeLabel:'免费',smFree:'免费 🎉',smRateLabel:'评价此服务：',smRateThx:'⭐ 感谢您的评价！',
+    ratingLabels:{1:'😟 差',2:'😐 一般',3:'🙂 良好',4:'😊 很好',5:'🤩 优秀！'},
+    filterAll:'全部',
+    profPlusActive:'您已订阅Plus',profPlusUpgrade:'升级到Plus',profPlusUpgradeBtn:'升级', activeLabel:'活跃',
+    adminPanelLabel:'🔐 管理面板',adminWelcome:'欢迎',
+    adminTotalSvcs:'服务总数',adminUsers:'用户',adminPlus:'Plus订阅者',adminFreeSvcs:'免费服务',
+    adminNoSvcs:'暂无服务',adminDelete:'删除',
+    adminThemeTitle:'🎨 自定义网站颜色', adminColorP:'主颜色', adminColorS:'次颜色', adminPresets:'预设主题:', adminReset:'↩️ 重置', adminManageSvcs:'🗂️ 管理所有服务',
+    upgradeTitle:'⭐ 升级到Plus',upgradeSubtitle:'访问所有高级服务 + 您的服务优先展示',
+    upgradeCta_monthly:'立即订阅 — 200 EGP/月',upgradeCta_yearly:'立即订阅 — 2,160 EGP/年',
+    upgradeSave:'🎉 年付可节省10%',
+    upgradeFeat1:'✅ 访问所有高级服务',upgradeFeat2:'✅ 您的服务排名靠前',
+    upgradeFeat3:'✅ 个人资料显示Plus徽章',upgradeFeat4:'✅ 详细的服务分析',upgradeFeat5:'✅ 为服务添加图片',
+    toastUpgradedYearly:'🎉 已订阅年度Plus（九折优惠）！',
+    removeImg:'✕ 移除',smPerService:' / 服务', noDesc:'暂无描述', reviewsLabel:'评价', defaultCatLabel:'默认',
+    labelImgLimit: 'JPG, PNG — 最大 5MB', completionCalc: '计算中…',
+    billMonthly: '按月', billYearly: '按年', billMonthlyPrice: '200 EGP/月', billYearlyPrice: '2,160 EGP/年',
+    plName: '全名', plFaculty: '例如：计算机科学学院 - D1', plPass: '至少8个字符',
+    plSvcTitle: '例如：我将为您设计专业标志', plSvcDesc: '说明您提供的服务、时长、价格包含的内容...', plPrice: '例如：150', plEmoji: '例如：🎨', plCatName: '分类名称',
+    sampleReviews:[
+      {name:'Ahmed M.',stars:5,text:'优质服务，快速专业！'},
+      {name:'Sara A.',stars:4,text:'非常好，强烈推荐。'},
+    ],
+    defaultCats:['设计','摄影','辅导','编程','视频剪辑','翻译','体育','营销','烹饪','音乐'],
+    completionLabels:{25:'开始添加您的信息',50:'很好！完善您的资料',75:'即将完成',100:'资料已完整 🎉'},
+    toastPicUpdated:'头像更新成功！'
+  }
+};
+
+function t(k){return(T[currentLang]||T.ar)[k]||(T.ar[k]||k)}
+
+function setLang(lang){
+  currentLang=lang;LS.set('ch_lang',lang);
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent.trim()==={ar:'عربي',en:'English',zh:'中文'}[lang]);
+  });
+  applyTranslations();
+}
+
+function applyTranslations(){
+  const map={
+    'auth-tagline':'tagline','tab-login':'tabLogin','tab-reg':'tabReg',
+    'auth-login-title':'loginTitle','auth-login-sub':'loginSub',
+    'auth-reg-title':'regTitle','auth-reg-sub':'regSub',
+    'label-email':'labelEmail','label-pass':'labelPass','label-name':'labelName',
+    'label-email2':'labelEmail2','label-faculty':'labelFaculty','label-pass2':'labelPass2',
+    'btn-login':'btnLogin','btn-register':'btnRegister',
+    'hero-badge-text':'heroBadge','hero-title':'heroTitle','hero-sub':'heroSub',
+    'btn-browse-hero':'btnBrowseHero','btn-post-hero':'btnPostHero',
+    'cats-heading':'catsHeading','manage-cats-link':'manageCats',
+    'featured-heading':'featuredHeading','latest-heading':'latestHeading','see-all-link':'seeAll',
+    'browse-title':'browseTitle','btn-search':'btnSearch',
+    'post-title':'postTitle','post-sub':'postSub',
+    'label-svc-title':'labelSvcTitle','label-svc-cat':'labelSvcCat','label-svc-desc':'labelSvcDesc',
+    'label-svc-type':'labelSvcType','label-price':'labelPrice','label-emoji':'labelEmoji',
+    'label-img':'labelImg','label-img-hint':'labelImgHint','label-img-limit':'labelImgLimit',
+    'opt-free-label':'optFree','opt-free-sub':'optFreeSub','opt-paid-label':'optPaid',
+    'opt-paid-sub':'optPaidSub','opt-plus-label':'optPlus','opt-plus-sub':'optPlusSub',
+    'btn-submit-post':'btnSubmit','add-cat-toggle-text':'addCatToggle','add-cat-hint':'addCatHint',
+    'btn-add-cat-confirm':'btnAddCat',
+    'bn-home-label':'bnHome','bn-browse-label':'bnBrowse','bn-post-label':'bnPost','bn-profile-label':'bnProfile',
+    'prof-completion-heading':'profCompletionHeading', 'completion-label':'completionCalc',
+    'prof-info-heading':'profInfoHeading','my-posts-heading':'myPostsHeading',
+    'prof-label-email':'profLabelEmail','prof-label-status':'profLabelStatus','prof-label-plan':'profLabelPlan', 'prof-label-svcs':'profLabelSvcs',
+    'verified-text':'verifiedText','btn-logout':'btnLogout', 'btn-goto-admin':'btnGotoAdmin',
+    'cat-modal-title':'catModalTitle','cat-modal-hint':'catModalHint',
+    'book-btn-text':'bookBtn','upgrade-modal-title':'upgradeTitle','upgrade-price-display':'upgradeSubtitle',
+    'upgrade-feat1':'upgradeFeat1','upgrade-feat2':'upgradeFeat2','upgrade-feat3':'upgradeFeat3',
+    'upgrade-feat4':'upgradeFeat4','upgrade-feat5':'upgradeFeat5',
+    'admin-panel-label':'adminPanelLabel','admin-welcome-text':'adminWelcome','btn-remove-img':'removeImg',
+    'bill-monthly-label':'billMonthly','bill-yearly-label':'billYearly',
+    'bill-monthly-price':'billMonthlyPrice','bill-yearly-price':'billYearlyPrice',
+    'sm-rate-label':'smRateLabel',
+    'admin-theme-title':'adminThemeTitle', 'admin-color-p':'adminColorP', 'admin-color-s':'adminColorS',
+    'admin-presets':'adminPresets', 'btn-reset-colors':'adminReset', 'admin-manage-svcs':'adminManageSvcs'
+  };
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key)});
+  
+  // Placeholders mapping
+  const plMap = {
+    'search-inp': t('browseTitle').replace('🔍 ','')+'…',
+    'r-name': t('plName'), 'r-faculty': t('plFaculty'), 'r-pass': t('plPass'),
+    'p-title': t('plSvcTitle'), 'p-desc': t('plSvcDesc'), 'p-price': t('plPrice'),
+    'p-emoji': t('plEmoji'), 'ic-name': t('plCatName'), 'new-cat-name': t('plCatName')
+  };
+  Object.entries(plMap).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.placeholder=val;});
+
+  const lf=document.getElementById('auth-login-footer');
+  if(lf)lf.innerHTML=(currentLang==='ar'?'مش عندك حساب؟ ':currentLang==='zh'?'还没有账户？ ':"Don't have an account? ")+'<a onclick="switchAuth(\'reg\')">'+(currentLang==='ar'?'إنشاء حساب مجاني':currentLang==='zh'?'免费注册':'Create free account')+'</a>';
+  const rf=document.getElementById('auth-reg-footer');
+  if(rf)rf.innerHTML=(currentLang==='ar'?'عندك حساب بالفعل؟ ':currentLang==='zh'?'已有账户？ ':'Already have an account? ')+'<a onclick="switchAuth(\'login\')">'+(currentLang==='ar'?'تسجيل الدخول':currentLang==='zh'?'登录':'Sign in')+'</a>';
+  
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent.trim()==={ar:'عربي',en:'English',zh:'中文'}[currentLang]);
+  });
+
+  if(currentUser){
+    renderHome();
+    renderNav();
+    renderBrowse();
+    setBilling(currentBilling);
+    // Re-render profile/admin if currently visible so dynamic innerHTML also translates
+    if(document.getElementById('page-profile')?.classList.contains('active')) renderProfile();
+    if(document.getElementById('page-admin')?.classList.contains('active')) renderAdmin();
+  }
+}
+
+// ══════════════════════ CATS ══════════════════════
+const DEFAULT_CATS_BASE=[
+  {id:'design',emoji:'🎨'},{id:'photo',emoji:'📸'},{id:'tutor',emoji:'✏️'},
+  {id:'tech',emoji:'💻'},{id:'video',emoji:'📹'},{id:'translate',emoji:'🌐'},
+  {id:'sport',emoji:'⚽'},{id:'market',emoji:'📢'},{id:'cook',emoji:'🍳'},{id:'music',emoji:'🎵'},
+];
+
+function getDefaultCats(){
+  const names=T[currentLang]?.defaultCats||T.ar.defaultCats;
+  return DEFAULT_CATS_BASE.map((c,i)=>({...c,name:names[i]}));
+}
+
+function getCats(){
+  const saved=LS.get('ch_cats',null);
+  if(saved){return saved.map(c=>{
+    const dc=DEFAULT_CATS_BASE.find(d=>d.id===c.id);
+    if(dc){const idx=DEFAULT_CATS_BASE.indexOf(dc);return{...c,name:(T[currentLang]?.defaultCats||T.ar.defaultCats)[idx]};}
+    return c;
+  });}
+  return getDefaultCats();
+}
+
+function saveCats(cats){LS.set('ch_cats',cats);}
+
+function openCatManager(){renderCatList();document.getElementById('cat-overlay').classList.add('open');}
+
+function renderCatList(){
+  const cats=getCats();
+  document.getElementById('cat-list').innerHTML=cats.map(c=>`
+    <div class="cat-item">
+      <span>${c.emoji} ${c.name}</span>
+      ${DEFAULT_CATS_BASE.find(d=>d.id===c.id)?
+        `<span style="font-size:.68rem;color:var(--gray);background:var(--bg);padding:2px 9px;border-radius:5px">${t('defaultCatLabel')}</span>`:
+        `<button class="del-btn" onclick="deleteCat('${c.id}')">✕</button>`}
+    </div>`).join('');
+}
+
+function addCategory(){
+  const emoji=v('new-cat-emoji')||'📌',name=v('new-cat-name');
+  if(!name){toast(t('toastWriteCatName'));return;}
+  const cats=getCats(),id='cat_'+Date.now();
+  cats.push({id,emoji,name});saveCats(cats);
+  document.getElementById('new-cat-emoji').value='';
+  document.getElementById('new-cat-name').value='';
+  renderCatList();renderPostCats();renderHome();
+  toast(t('toastCatAdded')+emoji+' '+name);
+}
+
+function deleteCat(id){
+  const cats=getCats().filter(c=>c.id!==id);saveCats(cats);
+  renderCatList();renderPostCats();renderHome();
+  toast(t('toastCatDeleted'));
+}
+
+function toggleAddCatInline(){
+  document.getElementById('add-cat-inline-form').classList.toggle('hidden');
+}
+
+function addCatInline(){
+  const emoji=v('ic-emoji')||'📌',name=v('ic-name');
+  if(!name){toast(t('toastWriteCatName'));return;}
+  const cats=getCats(),id='cat_'+Date.now();
+  cats.push({id,emoji,name});saveCats(cats);
+  document.getElementById('ic-emoji').value='';
+  document.getElementById('ic-name').value='';
+  document.getElementById('add-cat-inline-form').classList.add('hidden');
+  renderPostCats();
+  document.getElementById('p-cat').value=id;
+  toast(t('toastCatAdded')+emoji+' '+name);
+}
+
+// ══════════════════════ SERVICES ══════════════════════
+const SAMPLE_SERVICES_BASE=[
+  {id:'s1',cat:'design',emoji:'🎨',price:150,type:'paid',color:'#8B5CF6',uid:'sample1',createdAt:Date.now()-86400000*5},
+  {id:'s2',cat:'tutor',emoji:'✏️',price:0,type:'free',color:'#10B981',uid:'sample2',createdAt:Date.now()-86400000*3},
+  {id:'s3',cat:'photo',emoji:'📸',price:200,type:'plus',color:'#F59E0B',uid:'sample3',createdAt:Date.now()-86400000*2},
+  {id:'s4',cat:'translate',emoji:'🌐',price:80,type:'paid',color:'#1B4FD8',uid:'sample4',createdAt:Date.now()-86400000*1},
+  {id:'s5',cat:'video',emoji:'📹',price:0,type:'free',color:'#EC4899',uid:'sample5',createdAt:Date.now()-3600000*5},
+  {id:'s6',cat:'tech',emoji:'💻',price:300,type:'paid',color:'#14B8A6',uid:'sample6',createdAt:Date.now()-3600000*2},
+  {id:'s7',cat:'market',emoji:'📢',price:120,type:'paid',color:'#F43F5E',uid:'sample7',createdAt:Date.now()-3600000*8},
+  {id:'s8',cat:'music',emoji:'🎵',price:0,type:'free',color:'#7C3AED',uid:'sample8',createdAt:Date.now()-3600000*10},
+];
+
+const SAMPLE_SERVICES_I18N={
+  ar:[
+    {title:'تصميم شعار احترافي',desc:'تصميم شعار بجودة عالية مناسب للطلاب والمشاريع الصغيرة',provider:'نورهان محمد',faculty:'كلية الحاسبات D3'},
+    {title:'دروس خصوصية مادة رياضيات',desc:'شرح مميز لمادة الرياضيات لجميع المستويات',provider:'شاهيناز محمد',faculty:'كلية الحاسبات D3'},
+    {title:'تصوير احترافي للمناسبات',desc:'جلسة تصوير داخل الجامعة بمعدات احترافية',provider:'حبيبة أحمد',faculty:'كلية الحاسبات B2'},
+    {title:'ترجمة مستندات إنجليزي/عربي',desc:'ترجمة دقيقة للمستندات الأكاديمية والشخصية',provider:'نوران أحمد',faculty:'كلية الحاسبات F4'},
+    {title:'مونتاج فيديو احترافي',desc:'مونتاج احترافي لمقاطع الفيديو والريلز',provider:'مريم محمد',faculty:'كلية الحاسبات B1'},
+    {title:'برمجة مواقع وتطبيقات',desc:'تطوير مواقع وتطبيقات بأحدث التقنيات React وFlutter',provider:'شهد مدحت',faculty:'كلية الحاسبات D1'},
+    {title:'إدارة حسابات السوشيال ميديا',desc:'إدارة وتنمية حسابات السوشيال ميديا للمشاريع الصغيرة بأسلوب احترافي',provider:'تقى عاطف',faculty:'كلية الحاسبات D2'},
+    {title:'تعليم عزف الجيتار للمبتدئين',desc:'جلسات تعليمية ممتعة لتعلم الجيتار من الصفر بأسلوب بسيط وسهل',provider:'حبيبة عبدالرحمن',faculty:'كلية الحاسبات B3'},
+  ],
+  en:[
+    {title:'Professional Logo Design',desc:'High-quality logo design suitable for students and small projects',provider:'Nourhan Mohamed',faculty:'Faculty of CS D3'},
+    {title:'Private Math Tutoring',desc:'Excellent math tutoring for all academic levels',provider:'Shahinaz Mohamed',faculty:'Faculty of CS D3'},
+    {title:'Professional Event Photography',desc:'On-campus photography session with professional equipment',provider:'Habiba Ahmed',faculty:'Faculty of CS B2'},
+    {title:'English/Arabic Document Translation',desc:'Accurate translation of academic and personal documents',provider:'Nouran Ahmed',faculty:'Faculty of CS F4'},
+    {title:'Professional Video Editing',desc:'Professional editing for videos and reels',provider:'Mariam Mohamed',faculty:'Faculty of CS B1'},
+    {title:'Web & App Development',desc:'Building websites and apps with React and Flutter',provider:'Shahd Medhat',faculty:'Faculty of CS D1'},
+    {title:'Social Media Account Management',desc:'Professional management and growth of social media accounts for small businesses',provider:'Toka Atef',faculty:'Faculty of CS D2'},
+    {title:'Guitar Lessons for Beginners',desc:'Fun and easy guitar sessions for complete beginners, from scratch',provider:'Habiba Abdelrahman',faculty:'Faculty of CS B3'},
+  ],
+  zh:[
+    {title:'专业标志设计',desc:'高质量标志设计，适合学生和小型项目',provider:'诺尔汉·穆罕默德',faculty:'计算机学院 D3'},
+    {title:'数学私人辅导',desc:'适合各年级的优质数学辅导',provider:'沙希纳兹·穆罕默德',faculty:'计算机学院 D3'},
+    {title:'活动专业摄影',desc:'校内专业设备摄影服务',provider:'哈比巴·艾哈迈德',faculty:'计算机学院 B2'},
+    {title:'英阿文件翻译',desc:'学术及个人文件的精准翻译',provider:'诺兰·艾哈迈德',faculty:'计算机学院 F4'},
+    {title:'专业视频剪辑',desc:'视频和短片的专业剪辑服务',provider:'玛丽亚姆·穆罕默德',faculty:'计算机学院 B1'},
+    {title:'网站及应用开发',desc:'使用 React 和 Flutter 开发网站和应用',provider:'沙赫德·迈德哈特',faculty:'计算机学院 D1'},
+    {title:'社交媒体账号管理',desc:'专业管理和运营小型项目的社交媒体账号',provider:'托卡·阿提夫',faculty:'计算机学院 D2'},
+    {title:'吉他初学者教学',desc:'轻松有趣的吉他入门课程，从零开始学习',provider:'哈比巴·阿卜杜勒拉赫曼',faculty:'计算机学院 B3'},
+  ],
+};
+
+function getSampleServices(){
+  const lang=currentLang||'ar';
+  const i18n=SAMPLE_SERVICES_I18N[lang]||SAMPLE_SERVICES_I18N.ar;
+  return SAMPLE_SERVICES_BASE.map((s,i)=>({...s,...i18n[i]}));
+}
+
+function getServices(){
+  const fromStorage=LS.get('ch_deleted_ids',[]);
+  const allDeleted=[...new Set([...deletedIds,...fromStorage])];
+  const all=[...getSampleServices(),...LS.get('ch_services',[])];
+  return all.filter(s=>!allDeleted.includes(s.id));
+}
+function getUserServices(){return LS.get('ch_services',[]);}
+
+// ══════════════════════ INIT ══════════════════════
+function init(){
+  currentLang=LS.get('ch_lang','ar');
+  document.documentElement.lang=currentLang;
+  document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
+  deletedIds=LS.get('ch_deleted_ids',[]);
+  applyTranslations();
+  loadSavedColors();
+  loadSavedFontSize();
+  currentUser=LS.get('ch_current',null);
+  if(currentUser)showApp();else showAuth();
+}
+
+function showAuth(){
+  document.getElementById('main-nav').classList.add('hidden');
+  document.getElementById('main-bnav').classList.add('hidden');
+  showPage('auth');
+}
+
+function showApp(){
+  document.getElementById('main-nav').classList.remove('hidden');
+  document.getElementById('main-bnav').classList.remove('hidden');
+  renderNav();goTo('home');
+}
+
+// ══════════════════════ AUTH ══════════════════════
+function switchAuth(tab){
+  ['login','reg'].forEach(tp=>{
+    document.getElementById('tab-'+tp).classList.toggle('active',tp===tab);
+    document.getElementById('auth-'+tp).classList.toggle('hidden',tp!==tab);
+  });
+}
+
+function doRegister(){
+  const name=v('r-name'),email=v('r-email'),faculty=v('r-faculty'),pass=v('r-pass');
+  if(!name||!email||!faculty||!pass){toast(t('toastFillFields'));return;}
+  if(pass.length<6){toast(t('toastShortPass'));return;}
+  const users=LS.get('ch_users',[]);
+  if(users.find(u=>u.email===email)){toast(t('toastEmailExists'));return;}
+  const user={name,email,faculty,pass,plus:false,uid:Date.now()+'_'+Math.random().toString(36).slice(2)};
+  users.push(user);LS.set('ch_users',users);LS.set('ch_current',user);currentUser=user;
+  toast(t('toastAccountCreated'));showApp();
+}
+
+function doLogin(){
+  const email=v('l-email'),pass=v('l-pass');
+  if(!email||!pass){toast(t('toastFillFields'));return;}
+  const users=LS.get('ch_users',[]);
+  const user=users.find(u=>u.email===email&&u.pass===pass);
+  if(!user){toast(t('toastWrongCreds'));return;}
+  LS.set('ch_current',user);currentUser=user;
+  toast(t('toastWelcomeBack')+user.name.split(' ')[0]+'!');showApp();
+}
+
+function doLogout(){
+  LS.set('ch_current',null);currentUser=null;
+  toast(t('toastLogout'));showAuth();
+}
+
+// ══════════════════════ NAV ══════════════════════
+function renderNav(){
+  if(!currentUser)return;
+  const initials=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const savedPic = LS.get('userProfilePic_'+currentUser.email, null);
+  const avatarInner = savedPic ? `<img src="${savedPic}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : initials;
+  
+  document.getElementById('nav-right').innerHTML=`
+    <div class="lang-sw">
+      <button class="lang-btn ${currentLang==='ar'?'active':''}" onclick="setLang('ar')">عربي</button>
+      <button class="lang-btn ${currentLang==='en'?'active':''}" onclick="setLang('en')">EN</button>
+      <button class="lang-btn ${currentLang==='zh'?'active':''}" onclick="setLang('zh')">中</button>
+    </div>
+    <div class="lang-sw" style="gap:2px" title="حجم الخط">
+      <button class="lang-btn" onclick="setFontSize('sm')" style="font-size:.65rem;padding:4px 7px">ص</button>
+      <button class="lang-btn" onclick="setFontSize('md')" style="font-size:.75rem;padding:4px 7px">م</button>
+      <button class="lang-btn" onclick="setFontSize('lg')" style="font-size:.85rem;padding:4px 7px">ك</button>
+      <button class="lang-btn" onclick="setFontSize('xl')" style="font-size:.95rem;padding:4px 7px">أ</button>
+    </div>
+    <div class="nav-user" onclick="goTo('profile')">
+      <div class="nav-avatar">${avatarInner}</div>
+      <span style="font-size:.85rem;font-weight:700">${currentUser.name.split(' ')[0]}</span>
+      ${currentUser.plus?'<span class="plus-badge">⭐ Plus</span>':''}
+    </div>`;
+}
+
+// ══════════════════════ PAGES ══════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>{p.style.display='none';p.classList.remove('active')});
+  const pg=document.getElementById('page-'+id);
+  if(pg){pg.style.display='block';pg.classList.add('active');}
+  if(id==='auth'){document.getElementById('page-auth').style.display='flex';}
+}
+
+function goTo(pg){
+  showPage(pg);
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  const bn=document.getElementById('bn-'+pg);if(bn)bn.classList.add('active');
+  if(pg==='home')renderHome();
+  if(pg==='browse')renderBrowse();
+  if(pg==='post'){renderPostCats();pricingMode='free';selectPricing('free');document.getElementById('add-cat-inline-form').classList.add('hidden');}
+  if(pg==='profile')renderProfile();
+  if(pg==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════ HOME ══════════════════════
+function renderHome(){
+  if(!currentUser)return;
+  document.getElementById('hero-greeting').textContent=t('heroGreeting')+' '+currentUser.name.split(' ')[0]+' 👋';
+  const svcs=getServices();
+  const icons=['🎯','🆓','📂'];
+  const labels=[t('statsAvailable'),t('statsFree'),t('statsCats')];
+  const vals=[svcs.length,svcs.filter(s=>s.type==='free').length,getCats().length];
+  document.getElementById('stats-row').innerHTML=vals.map((v,i)=>`
+    <div class="stat-card">
+      <div class="stat-icon">${icons[i]}</div>
+      <strong>${v}</strong><span>${labels[i]}</span>
+    </div>`).join('');
+  const cats=getCats();
+  document.getElementById('home-cats').innerHTML=cats.map(c=>`
+    <div class="cat-pill" onclick="browseBycat('${c.id}')">${c.emoji} ${c.name}</div>`).join('');
+  // featured = plus services
+  const featured=svcs.filter(s=>s.type==='plus').slice(0,4);
+  renderCardGrid('featured-cards',featured.length?featured:svcs.slice(0,4));
+  renderCardGrid('home-cards',svcs.slice(-6).reverse());
+}
+
+function browseBycat(catId){
+  activeFilter=catId;goTo('browse');
+}
+
+function renderCardGrid(elId,data){
+  const el=document.getElementById(elId);
+  if(!data.length){el.innerHTML=`<div class="empty-state"><span class="empty-state-icon">🔍</span><p>${t('noServices')}</p></div>`;return;}
+  el.innerHTML=data.map((s,i)=>cardHTML(s,i)).join('');
+}
+
+function cardHTML(s,idx=0){
+  const thumbGrads={free:'linear-gradient(135deg,#ECFDF5,#D1FAE5)',plus:'linear-gradient(135deg,#FFFBEB,#FDE68A)',paid:'linear-gradient(135deg,#FFF7ED,#FED7AA)'};
+  const bg=s.image?'#000':thumbGrads[s.type]||thumbGrads.paid;
+  const initials=(s.provider||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const priceHtml=s.type==='free'?`<span class="card-price free">${t('optFreeLabel')}</span>`:
+    s.type==='plus'?'<span class="card-price" style="color:#D97706">⭐ Plus</span>':
+    `<span class="card-price">${s.price} EGP</span>`;
+  const tag=s.type==='plus'?'<span class="tag tag-plus">⭐Plus</span>':
+    s.type==='free'?`<span class="tag tag-free">${t('optFreeLabel')}</span>`:'';
+  return `<div class="service-card" style="animation-delay:${idx*.05}s" onclick="openService('${s.id}')">
+    <div class="card-thumb" style="background:${bg}">
+      ${s.image?`<img src="${s.image}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/><span style="position:relative;z-index:1;font-size:2.2rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))">${s.emoji}</span>`:`<span style="font-size:2.8rem;filter:drop-shadow(0 2px 6px rgba(0,0,0,.12))">${s.emoji}</span>`}
+    </div>
+    <div class="card-body">
+      <h4>${s.title} ${tag}</h4>
+      <div class="card-provider"><div class="mini-av" style="background:${s.color||'#F97316'}">${initials}</div>${s.provider}</div>
+      <div class="card-meta">${priceHtml}<span class="card-rating">★ ${(4.5+Math.random()*.5).toFixed(1)}</span></div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════ BROWSE ══════════════════════
+function renderBrowse(){
+  const cats=getCats();
+  document.getElementById('browse-filters').innerHTML=
+    `<button class="chip ${activeFilter==='all'?'on':''}" data-cat="all" onclick="filterClick(this,'all')">${t('filterAll')}</button>`+
+    cats.map(c=>`<button class="chip ${activeFilter===c.id?'on':''}" data-cat="${c.id}" onclick="filterClick(this,'${c.id}')">${c.emoji} ${c.name}</button>`).join('');
+  const q=(document.getElementById('search-inp')?.value||'').toLowerCase();
+  let data=getServices();
+  if(activeFilter!=='all')data=data.filter(s=>s.cat===activeFilter);
+  if(q)data=data.filter(s=>s.title.toLowerCase().includes(q)||s.provider.toLowerCase().includes(q)||s.desc?.toLowerCase().includes(q));
+  renderCardGrid('browse-list',data);
+}
+
+function filterClick(btn,cat){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');activeFilter=cat;renderBrowse();
+}
+
+let browseTab='svcs';
+function switchBrowseTab(tab){
+  browseTab=tab;
+  const svcsBtn=document.getElementById('browse-tab-svcs');
+  const reqsBtn=document.getElementById('browse-tab-reqs');
+  const svcsPanel=document.getElementById('browse-svcs-panel');
+  const reqsPanel=document.getElementById('browse-reqs-panel');
+  const searchRow=document.getElementById('browse-search-row');
+  if(tab==='svcs'){
+    svcsBtn.style.background='#fff'; svcsBtn.style.color='var(--or)';
+    reqsBtn.style.background='transparent'; reqsBtn.style.color='rgba(255,255,255,.85)';
+    svcsPanel.classList.remove('hidden');
+    reqsPanel.classList.add('hidden');
+    searchRow.style.display='';
+  } else {
+    reqsBtn.style.background='#fff'; reqsBtn.style.color='var(--blue)';
+    svcsBtn.style.background='transparent'; svcsBtn.style.color='rgba(255,255,255,.85)';
+    reqsPanel.classList.remove('hidden');
+    svcsPanel.classList.add('hidden');
+    searchRow.style.display='none';
+    renderRequestsBoard();
+  }
+}
+
+function renderRequestsBoard(){
+  const reqs=LS.get('ch_service_requests',[]);
+  const el=document.getElementById('browse-requests-list');
+  if(!el)return;
+  if(!reqs.length){
+    el.innerHTML=`<div class="empty-state"><span class="empty-state-icon">📢</span><p>لا توجد طلبات خدمات بعد</p></div>`;
+    return;
+  }
+  const cats=getCats();
+  el.innerHTML=[...reqs].reverse().map(r=>{
+    const cat=cats.find(c=>c.id===r.cat);
+    const budgetLabel=r.budget==='any'?'💬 مفتوح':r.budget==='free'?'🆓 مجاني':`💰 ${r.budget} EGP`;
+    const initials=(r.requesterName||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div style="background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow-sm);transition:all .22s" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='var(--shadow)'" onmouseout="this.style.transform='';this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#1446c0);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#fff;flex-shrink:0">${initials}</div>
+          <div>
+            <div style="font-size:.86rem;font-weight:800;color:var(--dark)">${r.requesterName}</div>
+            <div style="font-size:.72rem;color:var(--gray)">${r.requesterFaculty||''}</div>
+          </div>
+        </div>
+        <span style="background:var(--blue-light);color:var(--blue);font-size:.65rem;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap">${cat?cat.emoji+' '+cat.name:'—'}</span>
+      </div>
+      <div style="font-size:.9rem;font-weight:800;color:var(--dark);margin-bottom:6px">${r.title}</div>
+      <div style="font-size:.8rem;color:var(--mid);line-height:1.65;margin-bottom:10px">${r.desc}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.75rem;font-weight:700;background:var(--green-light);color:var(--green);padding:3px 10px;border-radius:999px">${budgetLabel}</span>
+        <a href="https://wa.me/2${(r.phone||'').replace(/^0/,'')}" target="_blank" class="btn btn-sm btn-or" style="font-size:.75rem;padding:6px 14px">💬 تواصل</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showSuggestions(){
+  const q=(document.getElementById('search-inp')?.value||'').toLowerCase().trim();
+  const el=document.getElementById('search-suggestions');
+  if(!q){el.classList.remove('show');return;}
+  const svcs=getServices();
+  const matches=svcs.filter(s=>s.title.toLowerCase().includes(q)).slice(0,5);
+  if(!matches.length){el.classList.remove('show');return;}
+  el.innerHTML=matches.map(s=>`<div class="suggestion-item" onclick="selectSuggestion('${s.title}')"><span>${s.emoji}</span> ${s.title}</div>`).join('');
+  el.classList.add('show');
+}
+
+function selectSuggestion(title){
+  document.getElementById('search-inp').value=title;
+  document.getElementById('search-suggestions').classList.remove('show');
+  renderBrowse();
+}
+
+// ══════════════════════ POST ══════════════════════
+function renderPostCats(){
+  const cats=getCats();
+  const opts=`<option value="">— ${t('labelSvcCat')} —</option>`+
+    cats.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+  document.getElementById('p-cat').innerHTML=opts;
+  const preqCat=document.getElementById('preq-cat');
+  if(preqCat) preqCat.innerHTML=opts;
+}
+
+function selectPricing(mode){
+  pricingMode=mode;
+  ['free','paid','plus'].forEach(m=>document.getElementById('opt-'+m).classList.toggle('selected',m===mode));
+  document.getElementById('price-field').classList.toggle('hidden',mode!=='paid');
+}
+
+let postMode='offer';
+let budgetMode='any';
+
+function switchPostMode(mode){
+  postMode=mode;
+  const offerBtn=document.getElementById('mode-offer-btn');
+  const reqBtn=document.getElementById('mode-request-btn');
+  const offerForm=document.getElementById('offer-form');
+  const reqForm=document.getElementById('request-post-form');
+  if(mode==='offer'){
+    offerBtn.style.background='#fff'; offerBtn.style.color='var(--or)';
+    reqBtn.style.background='transparent'; reqBtn.style.color='rgba(255,255,255,.85)';
+    offerForm.classList.remove('hidden');
+    reqForm.classList.add('hidden');
+  } else {
+    reqBtn.style.background='#fff'; reqBtn.style.color='var(--blue)';
+    offerBtn.style.background='transparent'; offerBtn.style.color='rgba(255,255,255,.85)';
+    reqForm.classList.remove('hidden');
+    offerForm.classList.add('hidden');
+    renderPostCats();
+  }
+}
+
+function selectBudget(mode){
+  budgetMode=mode;
+  ['any','paid','free'].forEach(m=>document.getElementById('preq-budget-'+m).classList.toggle('selected',m===mode));
+  document.getElementById('preq-budget-field').classList.toggle('hidden',mode!=='paid');
+}
+
+function submitServiceRequest(){
+  const title=(document.getElementById('preq-title').value||'').trim();
+  const cat=(document.getElementById('preq-cat').value||'').trim();
+  const desc=(document.getElementById('preq-desc').value||'').trim();
+  const phone=(document.getElementById('preq-phone').value||'').trim();
+  if(!title||!cat||!desc){toast('⚠️ يرجى ملء العنوان والفئة والتفاصيل');return;}
+  if(!phone){toast('⚠️ أدخل رقم الواتساب');return;}
+  const budget=budgetMode==='paid'?(document.getElementById('preq-budget-val').value||''):budgetMode;
+  const req={
+    id:'preq_'+Date.now(),
+    type:'service_request',
+    title,cat,desc,phone,budget,
+    requesterName:currentUser.name,
+    requesterFaculty:currentUser.faculty,
+    requesterUid:currentUser.uid,
+    createdAt:Date.now()
+  };
+  const reqs=LS.get('ch_service_requests',[]);
+  reqs.push(req);
+  LS.set('ch_service_requests',reqs);
+  // clear form
+  ['preq-title','preq-desc','preq-phone','preq-budget-val'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('preq-cat').value='';
+  selectBudget('any');
+  toast('📢 تم نشر طلبك! سيتواصل معك من يملك المهارة');
+  setTimeout(()=>goTo('browse'),1400);
+}
+
+function submitPost(){
+  const title=v('p-title'),cat=v('p-cat'),desc=v('p-desc'),emoji=v('p-emoji')||'📌';
+  const price=pricingMode==='paid'?parseFloat(v('p-price')||0):0;
+  if(!title||!cat){toast(t('toastFillTitleCat'));return;}
+  if(pricingMode==='paid'&&!price){toast(t('toastFillPrice'));return;}
+  if(pricingMode==='plus'&&!currentUser.plus){document.getElementById('upgrade-overlay').classList.add('open');return;}
+  const svc={id:'u_'+Date.now(),title,cat,emoji,desc,price,image:currentPostImage||null,
+    type:pricingMode,provider:currentUser.name,faculty:currentUser.faculty,
+    color:'#F97316',uid:currentUser.uid,createdAt:Date.now()};
+  const svcs=getUserServices();svcs.push(svc);LS.set('ch_services',svcs);
+  ['p-title','p-desc','p-price','p-emoji'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('p-cat').value='';clearImg();selectPricing('free');
+  toast(t('toastPosted')+title);
+  setTimeout(()=>goTo('browse'),1400);
+}
+
+// ══════════════════════ RATING ══════════════════════
+function hoverStars(val){
+  document.querySelectorAll('.star').forEach(s=>{
+    s.style.color=parseInt(s.dataset.val)<=val?'#F59E0B':'#D1D5DB';
+    s.style.transform=parseInt(s.dataset.val)===val?'scale(1.25)':'scale(1)';
+  });
+}
+
+function resetStars(){
+  const saved=userRatings[currentServiceId];
+  document.querySelectorAll('.star').forEach(s=>{
+    s.style.color=saved&&parseInt(s.dataset.val)<=saved?'#F59E0B':'#D1D5DB';
+    s.style.transform='scale(1)';
+  });
+}
+
+function rateService(val){
+  userRatings[currentServiceId]=val;
+  document.getElementById('sm-rating-msg').textContent='✅ '+t('ratingLabels')[val];
+  document.querySelectorAll('.star').forEach(s=>{s.style.color=parseInt(s.dataset.val)<=val?'#F59E0B':'#D1D5DB';});
+  toast(t('smRateThx'));
+}
+
+// ══════════════════════ SERVICE MODAL ══════════════════════
+function openService(id){
+  const s=getServices().find(x=>x.id===id);if(!s)return;
+  if(s.type==='plus'&&!currentUser.plus){document.getElementById('upgrade-overlay').classList.add('open');return;}
+  currentServiceId=id;
+  document.getElementById('sm-title').textContent=s.title;
+  const thumb=document.getElementById('sm-thumb');
+  if(s.image){
+    thumb.innerHTML=`<img src="${s.image}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:var(--r)"/><span style="position:relative;font-size:3.8rem;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))">${s.emoji}</span>`;
+    thumb.style.position='relative';thumb.style.overflow='hidden';
+  } else {
+    thumb.innerHTML=s.emoji;thumb.style.position='';thumb.style.overflow='';
+  }
+  thumb.style.background=s.type==='free'?'#ECFDF5':s.type==='plus'?'#FFFBEB':'#FFF7ED';
+  document.getElementById('sm-prov').textContent=s.provider;
+  document.getElementById('sm-faculty').textContent=s.faculty;
+  document.getElementById('sm-desc').textContent=s.desc||t('noDesc');
+  const av=document.getElementById('sm-av');
+  av.textContent=(s.provider||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  av.style.background=s.color||'#F97316';
+  const priceEl=document.getElementById('sm-price');
+  priceEl.className='m-price'+(s.type==='free'?' free-price':'');
+  priceEl.innerHTML=s.type==='free'?t('smFree'):s.type==='plus'?'⭐ Plus':s.price+' EGP<small style="font-size:.85rem;font-weight:500;color:var(--gray)">'+t('smPerService')+'</small>';
+  document.getElementById('sm-badges').innerHTML=
+    `<span class="badge b-or">★ ${(4.5+Math.random()*.5).toFixed(1)}</span>`+
+    `<span class="badge b-green">✓ ${t('verifiedText')}</span>`+
+    (s.type==='free'?`<span class="badge b-green">${t('optFreeLabel')}</span>`:'')+
+    (s.type==='plus'?'<span class="badge b-gold">⭐ Plus</span>':'');
+  // rating reset
+  const saved=userRatings[id];
+  document.querySelectorAll('.star').forEach(s=>{s.style.color=saved&&parseInt(s.dataset.val)<=saved?'#F59E0B':'#D1D5DB';s.style.transform='scale(1)';});
+  document.getElementById('sm-rating-msg').textContent=saved?'✅ '+t('ratingLabels')[saved]:'';
+  // sample reviews
+  const reviews=t('sampleReviews');
+  document.getElementById('sm-reviews').innerHTML=`<div style="font-size:.82rem;font-weight:700;color:var(--mid);margin-bottom:10px">💬 ${t('reviewsLabel')}</div>`+
+    reviews.map(r=>`<div class="review-card"><div class="review-header"><span class="reviewer">${r.name}</span><span class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span></div><div class="review-text">${r.text}</div></div>`).join('');
+  document.getElementById('svc-overlay').classList.add('open');
+}
+
+function bookService(){closeOverlay('svc-overlay');toast(t('toastBooked'));}
+
+// ══════════════════════ PROFILE & PICTURE UPLOAD ══════════════════════
+function renderProfile(){
+  if(!currentUser)return;
+  const initials=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  
+  // Set Profile Picture or Initials
+  const savedPic = LS.get('userProfilePic_'+currentUser.email, null);
+  if(savedPic) {
+    document.getElementById('user-profile-pic').src = savedPic;
+    document.getElementById('user-profile-pic').style.display = 'block';
+    document.getElementById('prof-av-initials').style.display = 'none';
+  } else {
+    document.getElementById('user-profile-pic').style.display = 'none';
+    document.getElementById('prof-av-initials').style.display = 'flex';
+    document.getElementById('prof-av-initials').textContent = initials;
+  }
+
+  document.getElementById('prof-name').textContent=currentUser.name;
+  document.getElementById('prof-faculty').textContent=currentUser.faculty;
+  document.getElementById('prof-email').textContent=currentUser.email;
+  document.getElementById('prof-plan').innerHTML=currentUser.plus?
+    '<span class="badge b-gold">⭐ Plus</span>':'<span class="badge b-or">Basic</span>';
+  const myPosts=getUserServices().filter(s=>s.uid===currentUser.uid);
+  document.getElementById('prof-svc-count').textContent=myPosts.length;
+  // Profile completion
+  let pct=25;
+  if(currentUser.faculty)pct+=25;
+  if(myPosts.length>0)pct+=25;
+  if(currentUser.plus)pct+=25;
+  document.getElementById('completion-pct').textContent=pct+'%';
+  document.getElementById('completion-bar').style.width=pct+'%';
+  const lbls=t('completionLabels');
+  const lbl=pct<=25?lbls[25]:pct<=50?lbls[50]:pct<=75?lbls[75]:lbls[100];
+  document.getElementById('completion-label').textContent=lbl;
+  // plus box
+  document.getElementById('plus-box').innerHTML=currentUser.plus?
+    `<span>⭐ ${t('profPlusActive')}</span><span class="badge b-gold">${t('activeLabel')}</span>`:
+    `<span>⭐ ${t('profPlusUpgrade')}</span><button class="btn btn-white btn-sm" onclick="setBilling('monthly');document.getElementById('upgrade-overlay').classList.add('open')">${t('profPlusUpgradeBtn')}</button>`;
+  // my posts
+  const listEl=document.getElementById('my-posts-list');
+  if(!myPosts.length){
+    listEl.innerHTML=`<p style="font-size:.84rem;color:var(--gray)">${t('noMyPosts')}<a style="color:var(--or);cursor:pointer;font-weight:700" onclick="goTo('post')">${t('addNow')}</a></p>`;
+  } else {
+    listEl.innerHTML=myPosts.map(s=>`
+      <div class="my-post-row">
+        <div><h5>${s.emoji} ${s.title}</h5><span>${s.type==='free'?t('optFreeLabel'):s.type==='plus'?'⭐ Plus':s.price+' EGP'}</span></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" style="background:var(--blue-light);color:var(--blue);border:1.5px solid #bfdbfe" onclick="openEditPost('${s.id}')">✏️</button>
+          <button class="btn btn-red btn-sm" onclick="deletePost('${s.id}')">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
+  // admin
+  const adminSec=document.getElementById('admin-section');
+  if(isAdmin(currentUser.email))adminSec?.classList.remove('hidden');
+  else adminSec?.classList.add('hidden');
+}
+
+function updateProfilePic(event) {
+  const file = event.target.files[0];
+  if (file) {
+    if(file.size > 5*1024*1024){ toast(t('labelImgLimit')); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const imgUrl = e.target.result;
+      document.getElementById('user-profile-pic').src = imgUrl;
+      document.getElementById('user-profile-pic').style.display = 'block';
+      document.getElementById('prof-av-initials').style.display = 'none';
+      LS.set('userProfilePic_' + currentUser.email, imgUrl);
+      toast(t('toastPicUpdated') || 'تم تحديث الصورة بنجاح!');
+      renderNav(); // Update the nav bar avatar instantly
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function deletePost(id){
+  const svcs=getUserServices().filter(s=>s.id!==id);LS.set('ch_services',svcs);
+  renderProfile();toast(t('toastPostDeleted'));
+}
+
+let editPricingMode='free';
+
+function openEditPost(id){
+  const svc=getUserServices().find(s=>s.id===id);
+  if(!svc)return;
+  document.getElementById('edit-id').value=id;
+  document.getElementById('edit-title').value=svc.title||'';
+  document.getElementById('edit-desc').value=svc.desc||'';
+  document.getElementById('edit-emoji').value=svc.emoji||'📌';
+  document.getElementById('edit-price').value=svc.price||'';
+  // fill cats select
+  const cats=getCats();
+  document.getElementById('edit-cat').innerHTML=cats.map(c=>`<option value="${c.id}" ${c.id===svc.cat?'selected':''}>${c.emoji} ${c.name}</option>`).join('');
+  editSelectPricing(svc.type||'free');
+  document.getElementById('edit-overlay').classList.add('open');
+}
+
+function editSelectPricing(mode){
+  editPricingMode=mode;
+  ['free','paid','plus'].forEach(m=>document.getElementById('edit-opt-'+m).classList.toggle('selected',m===mode));
+  document.getElementById('edit-price-field').classList.toggle('hidden',mode!=='paid');
+}
+
+function saveEditPost(){
+  const id=document.getElementById('edit-id').value;
+  const title=(document.getElementById('edit-title').value||'').trim();
+  const cat=(document.getElementById('edit-cat').value||'').trim();
+  const desc=(document.getElementById('edit-desc').value||'').trim();
+  const emoji=(document.getElementById('edit-emoji').value||'').trim()||'📌';
+  const price=editPricingMode==='paid'?parseFloat(document.getElementById('edit-price').value||0):0;
+  if(!title||!cat){toast(t('toastFillTitleCat'));return;}
+  if(editPricingMode==='paid'&&!price){toast(t('toastFillPrice'));return;}
+  const svcs=getUserServices().map(s=>s.id===id?{...s,title,cat,desc,emoji,price,type:editPricingMode}:s);
+  LS.set('ch_services',svcs);
+  closeOverlay('edit-overlay');
+  renderProfile();renderHome();renderBrowse();
+  toast('✅ تم تعديل الخدمة بنجاح!');
+}
+
+// ══════════════════════ ADMIN ══════════════════════
+const ADMIN_EMAILS=['habiba.ahmed@campushub.edu','habiba.abdelrahman@campushub.edu','shahinaz@campushub.edu','toka@campushub.edu','nourhan@campushub.edu','maryam@campushub.edu','nouran@campushub.edu','shahd@campushub.edu'];
+function isAdmin(email){return ADMIN_EMAILS.includes(email?.toLowerCase());}
+
+function renderAdmin(){
+  if(!currentUser||!isAdmin(currentUser.email)){goTo('home');return;}
+  document.getElementById('admin-name').textContent=currentUser.name.split(' ')[0];
+  const svcs=getServices(),users=LS.get('ch_users',[]),plusCount=users.filter(u=>u.plus).length;
+  const colors=['var(--or)','var(--green)','#D97706','var(--blue)'];
+  const labels=[t('adminTotalSvcs'),t('adminUsers'),t('adminPlus'),t('adminFreeSvcs')];
+  const vals=[svcs.length,users.length,plusCount,svcs.filter(s=>s.type==='free').length];
+  document.getElementById('admin-stats').innerHTML=vals.map((v,i)=>`
+    <div class="admin-stat"><strong style="color:${colors[i]}">${v}</strong><span>${labels[i]}</span></div>`).join('');
+  const savedColors=LS.get('ch_colors',null);
+  if(savedColors){
+    document.getElementById('color-primary').value=savedColors.p;
+    document.getElementById('color-secondary').value=savedColors.s;
+    document.getElementById('color-primary-val').textContent=savedColors.p;
+    document.getElementById('color-secondary-val').textContent=savedColors.s;
+  }
+  const listEl=document.getElementById('admin-services-list');
+  if(!svcs.length){listEl.innerHTML=`<p style="font-size:.84rem;color:var(--gray)">${t('adminNoSvcs')}</p>`;return;}
+  
+  const freeColors = {ar:'مجاني', en:'Free', zh:'免费'};
+  const paidColors = {ar:'مدفوع', en:'Paid', zh:'付费'};
+  const typeColors={free:'background:#ECFDF5;color:#059669',plus:'background:#FFFBEB;color:#D97706',paid:'background:#FFF7ED;color:var(--or2)'};
+  const typeLabels={free:freeColors[currentLang],plus:'⭐ Plus',paid:paidColors[currentLang]};
+  listEl.innerHTML=svcs.map((s,i)=>`
+    <div class="admin-svc-row" style="animation:statIn .3s ease both;animation-delay:${i*.04}s">
+      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+        <div style="font-size:1.6rem;flex-shrink:0">${s.emoji}</div>
+        <div style="min-width:0">
+          <div class="admin-svc-title">${s.title}</div>
+          <div class="admin-svc-meta">
+            <span>${s.provider}</span>
+            <span>·</span>
+            <span class="admin-svc-badge" style="${typeColors[s.type]||typeColors.paid}">${typeLabels[s.type]||s.price+' EGP'}</span>
+            ${s.type==='paid'?`<span>· ${s.price} EGP</span>`:''}
+          </div>
+        </div>
+      </div>
+      <button onclick="adminDeletePost('${s.id}')" class="admin-del-btn">🗑️ <span style="display:none" class="del-label">${t('adminDelete')}</span></button>
+    </div>`).join('');
+}
+
+let deletedIds=[];
+
+function adminDeletePost(id){
+  if(!deletedIds.includes(id)) deletedIds.push(id);
+  LS.set('ch_deleted_ids', deletedIds);
+  const usvcs = LS.get('ch_services', []).filter(s => s.id !== id);
+  LS.set('ch_services', usvcs);
+  renderAdmin();
+  if(document.getElementById('page-home').classList.contains('active')) renderHome();
+  if(document.getElementById('page-browse').classList.contains('active')) renderBrowse();
+  toast('🗑️ '+(currentLang==='ar'?'تم حذف الخدمة بنجاح':currentLang==='zh'?'服务删除成功':'Service deleted'));
+}
+
+// ══════════════════════ THEME ══════════════════════
+function hexToRgb(h){return{r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)}}
+function rgbToHex(r,g,b){return'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
+function lighten(h,a){const{r,g,b}=hexToRgb(h);return rgbToHex(r+(255-r)*a,g+(255-g)*a,b+(255-b)*a)}
+function darken(h,a){const{r,g,b}=hexToRgb(h);return rgbToHex(r*(1-a),g*(1-a),b*(1-a))}
+
+function applyFullTheme(p,s){
+  const root=document.documentElement;
+  root.style.setProperty('--or',p);root.style.setProperty('--or2',s);root.style.setProperty('--or3',darken(p,.18));
+  root.style.setProperty('--or-light',lighten(p,.92));root.style.setProperty('--or-border',lighten(p,.72));
+  const{r,g,b}=hexToRgb(p);const rgb=`${r},${g},${b}`;
+  let st=document.getElementById('theme-override');
+  if(!st){st=document.createElement('style');st.id='theme-override';document.head.appendChild(st);}
+  st.textContent=`
+    .btn-or{background:linear-gradient(135deg,${p},${s})!important;box-shadow:0 4px 16px rgba(${rgb},.4)!important}
+    .btn-or:hover{box-shadow:0 8px 24px rgba(${rgb},.45)!important}
+    .hero,.browse-hero,.post-hero,.profile-hero,.admin-hero{
+        background:linear-gradient(-45deg,${p},${darken(p,.18)},${s},${darken(p,.25)})!important;
+        background-size: 400% 400% !important;
+        animation: gradientWave 10s ease infinite !important;
+    }
+    .logo,.s-head a,.add-cat-toggle,.auth-footer a{color:${p}!important}
+    .logo-icon,.nav-avatar,.auth-logo-icon,.big-av{background:linear-gradient(135deg,${p},${darken(p,.18)})!important}
+    .stat-card strong,.card-price,.completion-pct{color:${p}!important}
+    .progress-fill{background:linear-gradient(135deg,${p},${s})!important}
+    .chip.on,.chip:hover{background:linear-gradient(135deg,${p},${s})!important;box-shadow:0 3px 12px rgba(${rgb},.35)!important}
+    .cat-pill:hover,.cat-pill.active{background:linear-gradient(135deg,${p},${s})!important;box-shadow:0 5px 16px rgba(${rgb},.35)!important}
+    .bnav-item.active{color:${p}!important}
+    .bnav-item::after{background:${p}!important}
+    .lang-btn.active,.auth-tab.active{color:${p}!important}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:${p}!important;box-shadow:0 0 0 3px rgba(${rgb},.12)!important}
+    .radio-opt.selected{border-color:${p}!important;background:${lighten(p,.92)}!important;box-shadow:0 0 0 3px rgba(${rgb},.12)!important}
+    .plus-box{background:rgba(255,255,255,.15)!important}
+    .upgrade-banner{background:linear-gradient(135deg,${p},${s})!important}
+    .logo .beta{background:${lighten(p,.92)}!important;color:${s}!important;border-color:${lighten(p,.72)}!important}
+    .add-cat-toggle{color:${p}!important;background:${lighten(p,.92)}!important;border-color:${lighten(p,.72)}!important}
+    .img-upload{border-color:${lighten(p,.72)}!important;background:${lighten(p,.92)}!important}
+    #label-img-hint{color:${s}!important}
+    .service-card:hover{border-color:${lighten(p,.72)}!important}
+    .bill-btn.active{background:linear-gradient(135deg,${p},${s})!important}
+    .badge.b-or{background:${lighten(p,.9)}!important;color:${s}!important}
+    #completion-pct{color:${p}!important}
+    .click-ripple { border-color: ${p}!important; background: rgba(${rgb}, 0.25)!important; box-shadow: 0 0 15px rgba(${rgb}, 0.5)!important; }
+  `;
+}
+
+function applyColor(which,val){
+  if(which==='primary'){
+    const s=darken(val,.1);
+    document.getElementById('color-primary-val').textContent=val;
+    document.getElementById('color-secondary').value=s;
+    document.getElementById('color-secondary-val').textContent=s;
+    applyFullTheme(val,s);LS.set('ch_colors',{p:val,s});
+  } else {
+    document.getElementById('color-secondary-val').textContent=val;
+    const p=document.getElementById('color-primary').value;
+    applyFullTheme(p,val);LS.set('ch_colors',{p,s:val});
+  }
+}
+
+function applyTheme(p,s){
+  applyFullTheme(p,s);
+  document.getElementById('color-primary').value=p;
+  document.getElementById('color-secondary').value=s;
+  document.getElementById('color-primary-val').textContent=p;
+  document.getElementById('color-secondary-val').textContent=s;
+  LS.set('ch_colors',{p,s});
+  toast('🎨 '+(currentLang==='ar'?'تم تطبيق الثيم!':currentLang==='zh'?'主题已应用！':'Theme applied!'));
+}
+
+function resetColors(){
+  applyFullTheme('#F97316','#EA580C');
+  document.getElementById('color-primary').value='#F97316';
+  document.getElementById('color-secondary').value='#EA580C';
+  document.getElementById('color-primary-val').textContent='#F97316';
+  document.getElementById('color-secondary-val').textContent='#EA580C';
+  LS.set('ch_colors',null);
+  toast('↩️ '+(currentLang==='ar'?'تم إعادة ضبط الألوان':currentLang==='zh'?'颜色已重置':'Colors reset'));
+}
+
+const FONT_PRESETS={sm:88,md:100,lg:110,xl:120};
+
+function setFontSize(preset){
+  const pct=FONT_PRESETS[preset]||100;
+  applyFontSize(pct);
+  LS.set('ch_fontsize',pct);
+  toast('🔤 '+(currentLang==='ar'?'تم تغيير حجم الخط':'Font size changed'));
+}
+
+function setFontSizeSlider(val){
+  applyFontSize(parseInt(val));
+  LS.set('ch_fontsize',parseInt(val));
+}
+
+function applyFontSize(pct){
+  document.documentElement.style.fontSize=pct+'%';
+  const slider=document.getElementById('font-size-slider');
+  const valEl=document.getElementById('font-size-val');
+  if(slider)slider.value=pct;
+  if(valEl)valEl.textContent=pct+'%';
+  // highlight active preset in admin panel
+  document.querySelectorAll('.fs-btn').forEach(b=>{ b.style.background='#fff'; b.style.color='inherit'; b.style.borderColor='var(--border)'; });
+  const activePreset=Object.entries(FONT_PRESETS).find(([,v])=>v===pct);
+  if(activePreset){
+    const btn=document.getElementById('fs-'+activePreset[0]);
+    if(btn){btn.style.background='var(--or)';btn.style.color='#fff';btn.style.borderColor='var(--or)';}
+  }
+  // store current size so nav re-render can show it
+  window._currentFontSize=pct;
+}
+
+function loadSavedColors(){const c=LS.get('ch_colors',null);if(c)applyFullTheme(c.p,c.s);}
+function loadSavedFontSize(){const f=LS.get('ch_fontsize',null);if(f)applyFontSize(f);}
+
+// ══════════════════════ BILLING ══════════════════════
+function setBilling(mode){
+  currentBilling=mode;
+  document.getElementById('bill-monthly').classList.toggle('active',mode==='monthly');
+  document.getElementById('bill-yearly').classList.toggle('active',mode==='yearly');
+  const badge=document.getElementById('upgrade-discount-badge');
+  const cta=document.getElementById('upgrade-cta-btn');
+  if(mode==='yearly'){
+    badge.style.display='inline-block';badge.textContent=t('upgradeSave');
+    cta.textContent=t('upgradeCta_yearly');
+  } else {
+    badge.style.display='none';
+    cta.textContent=t('upgradeCta_monthly');
+  }
+}
+
+function upgradePlus(){
+  const users=LS.get('ch_users',[]),idx=users.findIndex(u=>u.email===currentUser.email);
+  const plan=currentBilling==='yearly'?'yearly':'monthly';
+  if(idx>=0){users[idx].plus=true;users[idx].plusPlan=plan;LS.set('ch_users',users);}
+  currentUser.plus=true;currentUser.plusPlan=plan;LS.set('ch_current',currentUser);
+  closeOverlay('upgrade-overlay');renderNav();renderProfile();
+  toast(plan==='yearly'?t('toastUpgradedYearly'):t('toastUpgraded'));
+}
+
+// ══════════════════════ IMAGE UPLOAD ══════════════════════
+function handleImgFile(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>5*1024*1024){toast('⚠️ '+(currentLang==='ar'?'الصورة أكبر من 5MB':currentLang==='zh'?'图片大于 5MB':'Image too large (max 5MB)'));return;}
+  const reader=new FileReader();
+  reader.onload=e=>{currentPostImage=e.target.result;showImgPreview(e.target.result);};
+  reader.readAsDataURL(file);
+}
+
+function handleImgDrop(e){
+  e.preventDefault();const file=e.dataTransfer.files[0];
+  if(!file||!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=ev=>{currentPostImage=ev.target.result;showImgPreview(ev.target.result);};
+  reader.readAsDataURL(file);
+}
+
+function showImgPreview(src){
+  document.getElementById('img-preview').src=src;
+  document.getElementById('img-preview-wrap').classList.remove('hidden');
+  document.getElementById('img-placeholder').classList.add('hidden');
+}
+
+function clearImg(){
+  currentPostImage=null;
+  document.getElementById('p-img-file').value='';
+  document.getElementById('img-preview').src='';
+  document.getElementById('img-preview-wrap').classList.add('hidden');
+  document.getElementById('img-placeholder').classList.remove('hidden');
+}
+
+// ══════════════════════ VISUAL EFFECTS ══════════════════════
+document.addEventListener('click', function(e) {
+  if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  
+  const ripple = document.createElement('div');
+  ripple.className = 'click-ripple';
+  ripple.style.left = e.clientX + 'px';
+  ripple.style.top = e.clientY + 'px';
+  document.body.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+// ══════════════════════ HELPERS ══════════════════════
+function v(id){return(document.getElementById(id)?.value||'').trim();}
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+function closeOverlay(id,e){
+  if(!e||e.target.id===id)document.getElementById(id).classList.remove('open');
+}
+
+// ══════════════════════ BOOT ══════════════════════
+init();
+</script>
+</body>
+  </html>
